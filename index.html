@@ -1,0 +1,1846 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Комплексные числа — интерактивный учебник и тренажёр</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%235b8cff'/%3E%3Ctext x='32' y='44' font-size='36' font-family='Georgia' font-style='italic' text-anchor='middle' fill='white'%3Ei%3C/text%3E%3C/svg%3E">
+<style>
+:root{
+  --bg0:#060a1a; --bg1:#0a1128; --sur:#0e1634; --sur2:#121c42;
+  --line:rgba(122,152,255,.16); --line2:rgba(122,152,255,.30);
+  --ink:#eef1ff; --mut:#9fa9d6; --dim:#707cb0;
+  --blue:#5b8cff; --cyan:#3fd2ff; --mag:#ff4fa3; --amber:#ffb224;
+  --green:#3ddc84; --red:#ff5c6c; --violet:#a78bfa;
+  --paper:#f8f6f0; --pink:#1c2340;
+  --sans:'Segoe UI',system-ui,-apple-system,Roboto,'Helvetica Neue',sans-serif;
+  --math:Cambria,'Cambria Math',Georgia,'Times New Roman',serif;
+  --navh:64px;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{background:var(--bg0);color:var(--ink);font:16px/1.6 var(--sans);overflow-x:hidden}
+::selection{background:rgba(91,140,255,.4)}
+::-webkit-scrollbar{width:11px;height:11px}
+::-webkit-scrollbar-track{background:#0a1128}
+::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#3a5bd9,#a03a86);border-radius:8px;border:2px solid #0a1128}
+::-webkit-scrollbar-thumb:hover{background:linear-gradient(180deg,#5b8cff,#ff4fa3)}
+*{scrollbar-width:thin;scrollbar-color:#4a63c8 #0a1128}
+button{font-family:var(--sans);cursor:pointer}
+input,select{font-family:var(--sans)}
+a{color:var(--cyan);text-decoration:none}
+:focus-visible{outline:2px solid var(--cyan);outline-offset:2px;border-radius:6px}
+
+/* ---------- фон ---------- */
+.bg{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+.bg .gridlayer{position:absolute;inset:0;opacity:.5;
+  background-image:linear-gradient(rgba(122,152,255,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(122,152,255,.07) 1px,transparent 1px);
+  background-size:44px 44px;
+  -webkit-mask-image:radial-gradient(ellipse 90% 70% at 50% 0%,#000 30%,transparent 100%);
+          mask-image:radial-gradient(ellipse 90% 70% at 50% 0%,#000 30%,transparent 100%)}
+.blob{position:absolute;border-radius:50%;filter:blur(90px);opacity:.30}
+.b1{width:640px;height:640px;left:-180px;top:-160px;background:radial-gradient(circle,#2743b8,transparent 70%);animation:drift1 26s ease-in-out infinite alternate}
+.b2{width:560px;height:560px;right:-160px;top:220px;background:radial-gradient(circle,#8f1f5c,transparent 70%);animation:drift2 32s ease-in-out infinite alternate}
+.b3{width:520px;height:520px;left:30%;bottom:-260px;background:radial-gradient(circle,#7a5210,transparent 70%);opacity:.22;animation:drift1 38s ease-in-out infinite alternate-reverse}
+@keyframes drift1{to{transform:translate(70px,50px) scale(1.12)}}
+@keyframes drift2{to{transform:translate(-60px,-40px) scale(1.08)}}
+.grain{position:absolute;inset:0;opacity:.05;mix-blend-mode:soft-light;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E")}
+
+#readbar{position:fixed;top:0;left:0;height:3px;width:0;z-index:101;background:linear-gradient(90deg,var(--blue),var(--mag),var(--amber));box-shadow:0 0 10px rgba(255,79,163,.6)}
+
+/* ---------- навигация ---------- */
+#nav{position:fixed;top:0;left:0;right:0;height:var(--navh);z-index:100;
+  background:rgba(6,10,26,.82);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  border-bottom:1px solid var(--line);transition:box-shadow .3s}
+#nav.scrolled{box-shadow:0 8px 30px rgba(0,0,0,.45)}
+.navin{max-width:1180px;margin:0 auto;height:100%;display:flex;align-items:center;gap:18px;padding:0 22px}
+.logo{display:flex;align-items:center;gap:10px;color:var(--ink);font-weight:800;font-size:15.5px;letter-spacing:.2px;white-space:nowrap}
+.logomark{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;font:italic 800 20px var(--math);color:#fff;
+  background:linear-gradient(135deg,var(--blue),var(--mag));box-shadow:0 4px 16px rgba(91,140,255,.45)}
+.navlinks{display:flex;gap:4px;margin-left:auto}
+.nlink{position:relative;color:var(--mut);font-size:14px;font-weight:600;padding:8px 11px;border-radius:9px;transition:.2s}
+.nlink:hover{color:var(--ink);background:rgba(122,152,255,.1)}
+.nlink.active{color:var(--ink)}
+.nlink.active::after{content:'';position:absolute;left:11px;right:11px;bottom:2px;height:2px;border-radius:2px;background:linear-gradient(90deg,var(--blue),var(--mag))}
+#sndbtn{display:flex;align-items:center;gap:7px;background:rgba(122,152,255,.1);border:1px solid var(--line);color:var(--mut);
+  padding:7px 12px;border-radius:10px;font-size:13px;font-weight:600;transition:.2s}
+#sndbtn:hover{color:var(--ink);border-color:var(--line2)}
+#sndbtn .dot{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 8px var(--green)}
+#sndbtn.muted .dot{background:var(--dim);box-shadow:none}
+#burger{display:none;background:none;border:0;width:40px;height:40px;position:relative}
+#burger span{position:absolute;left:9px;right:9px;height:2px;background:var(--ink);border-radius:2px;transition:.25s}
+#burger span:nth-child(1){top:13px}#burger span:nth-child(2){top:19px}#burger span:nth-child(3){top:25px}
+#nav.open #burger span:nth-child(1){top:19px;transform:rotate(45deg)}
+#nav.open #burger span:nth-child(2){opacity:0}
+#nav.open #burger span:nth-child(3){top:19px;transform:rotate(-45deg)}
+
+/* ---------- общее ---------- */
+main{position:relative;z-index:1}
+.wrap{max-width:1180px;margin:0 auto;padding:0 22px}
+.sec{padding:88px 0;scroll-margin-top:calc(var(--navh) + 14px);position:relative}
+.sec::before{content:'';position:absolute;top:0;right:-10%;width:60%;height:420px;pointer-events:none;
+  background:radial-gradient(ellipse at top right,var(--acc),transparent 65%);opacity:.06}
+.kicker{font-size:12px;font-weight:800;letter-spacing:.22em;text-transform:uppercase;color:var(--acc);margin-bottom:10px}
+h2{font-size:clamp(26px,4vw,40px);font-weight:800;letter-spacing:-.5px;line-height:1.15;margin-bottom:12px}
+.lead{color:var(--mut);font-size:17px;max-width:72ch;margin-bottom:34px}
+.card{background:linear-gradient(180deg,rgba(91,140,255,.07),rgba(255,79,163,.03)),rgba(13,19,48,.78);
+  border:1px solid var(--line);border-radius:18px;box-shadow:0 18px 50px rgba(0,0,0,.35)}
+.btn{display:inline-flex;align-items:center;gap:8px;border:0;border-radius:12px;padding:12px 20px;font-size:15px;font-weight:700;color:#fff;transition:.2s;text-decoration:none}
+.btn.primary{background:linear-gradient(135deg,#4a7bf0,#d6338f);box-shadow:0 8px 24px rgba(122,80,220,.4)}
+.btn.primary:hover{transform:translateY(-2px);box-shadow:0 12px 30px rgba(122,80,220,.55)}
+.btn.ghost{background:rgba(122,152,255,.09);border:1px solid var(--line2);color:var(--ink)}
+.btn.ghost:hover{background:rgba(122,152,255,.17)}
+.btn.sm{padding:8px 14px;font-size:13.5px;border-radius:10px}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none!important}
+.btn svg{flex:none}
+.chipbtn{background:rgba(122,152,255,.1);border:1px solid var(--line);color:var(--ink);border-radius:999px;
+  padding:7px 15px;font-size:14px;font-weight:600;transition:.2s}
+.chipbtn:hover{border-color:var(--blue);background:rgba(91,140,255,.18);transform:translateY(-1px)}
+.m{font-family:var(--math);font-style:italic}
+.m sup{font-size:.68em}
+.cre{color:var(--blue)} .cim{color:var(--mag)}
+.frac{display:inline-flex;flex-direction:column;align-items:center;vertical-align:-.75em;line-height:1.15;font-size:.9em;margin:0 .12em}
+.frac .num{padding:0 .3em .06em;border-bottom:1.5px solid currentColor}
+.frac .den{padding:.06em .3em 0}
+.sqrt{white-space:nowrap}
+.sqrt .rad{border-top:1.5px solid currentColor;padding:0 .18em 0 .08em}
+.rv{opacity:0;transform:translateY(20px);transition:opacity .7s ease,transform .7s ease}
+.rv.in{opacity:1;transform:none}
+
+/* ---------- герой ---------- */
+#top{position:relative;padding:calc(var(--navh) + 64px) 0 70px;overflow:hidden}
+#heroCanvas{position:absolute;inset:0;width:100%;height:100%;z-index:0}
+.herogrid{position:relative;z-index:1;display:grid;grid-template-columns:1.15fr .85fr;gap:48px;align-items:center}
+h1{font-size:clamp(34px,5.4vw,58px);font-weight:800;line-height:1.08;letter-spacing:-1px;margin-bottom:18px}
+.grad{background:linear-gradient(92deg,var(--blue) 5%,var(--cyan) 35%,var(--mag) 70%,var(--amber));-webkit-background-clip:text;background-clip:text;color:transparent}
+.heroLead{color:var(--mut);font-size:17.5px;max-width:56ch;margin-bottom:26px}
+.ctas{display:flex;gap:14px;flex-wrap:wrap;align-items:center;margin-bottom:26px}
+.textlink{font-size:14px;font-weight:600;color:var(--mut)}
+.textlink:hover{color:var(--cyan)}
+.heroChips{display:flex;gap:10px;flex-wrap:wrap}
+.hchip{font-size:12.5px;font-weight:700;color:var(--mut);border:1px solid var(--line);border-radius:999px;padding:6px 13px;background:rgba(10,17,40,.6)}
+.hchip b{color:var(--ink)}
+.eqwrap{will-change:transform}
+.eqcard{padding:30px 30px 26px;position:relative;animation:floaty 7s ease-in-out infinite alternate}
+@keyframes floaty{to{transform:translateY(-10px)}}
+.eq-tag{font-size:11px;font-weight:800;letter-spacing:.2em;text-transform:uppercase;color:var(--dim);margin-bottom:16px}
+.eq{font-size:27px;margin:6px 0;opacity:0;animation:eqin .6s ease forwards}
+.eq:nth-of-type(2){animation-delay:.25s}.eq:nth-of-type(3){animation-delay:.5s}
+@keyframes eqin{from{opacity:0;transform:translateX(-12px)}to{opacity:1;transform:none}}
+.eq-note{color:var(--mut);font-size:13.5px;line-height:1.5;border-left:3px solid var(--line2);padding-left:12px;margin:12px 0;opacity:0;animation:eqin .6s .8s ease forwards}
+.eq-i{display:flex;align-items:center;gap:12px;margin:14px 0 8px;opacity:0;animation:eqin .6s 1.1s ease forwards}
+.eq-i .m{font-size:26px;color:var(--amber)}
+.eq-badge{font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#231a00;background:var(--amber);border-radius:7px;padding:4px 9px}
+.eq-ok{font-size:26px;color:var(--green);opacity:0;animation:eqin .6s 1.4s ease forwards}
+.eq-ok span{font:700 12px var(--sans);font-style:normal;color:var(--green);border:1px solid rgba(61,220,132,.5);border-radius:7px;padding:3px 9px;vertical-align:middle;margin-left:8px}
+
+/* ---------- маршрут ---------- */
+.route{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:8px}
+.rcard{display:block;padding:22px;color:var(--ink);border-top:3px solid var(--rc);transition:.25s}
+.rcard:hover{transform:translateY(-4px);border-color:var(--rc);box-shadow:0 20px 44px rgba(0,0,0,.45)}
+.rcard .rn{font:800 13px var(--sans);letter-spacing:.15em;color:var(--rc)}
+.rcard h3{font-size:18px;margin:8px 0 6px}
+.rcard p{color:var(--mut);font-size:14px}
+
+/* ---------- теория ---------- */
+.theorygrid{display:grid;grid-template-columns:212px 1fr;gap:28px;align-items:start}
+.toc{position:sticky;top:calc(var(--navh) + 18px);display:flex;flex-direction:column;gap:6px}
+.toclink{display:flex;gap:10px;align-items:baseline;color:var(--mut);font-size:14px;font-weight:600;padding:9px 13px;border-radius:11px;border:1px solid transparent;transition:.2s}
+.toclink i{font:italic 700 14px var(--math);color:var(--dim);font-style:italic}
+.toclink:hover{color:var(--ink);background:rgba(122,152,255,.08)}
+.toclink.active{color:var(--ink);background:rgba(91,140,255,.13);border-color:var(--line2)}
+.toclink.active i{color:var(--blue)}
+.lesson{padding:30px 32px;margin-bottom:22px;scroll-margin-top:calc(var(--navh) + 16px)}
+.lhead{display:flex;align-items:center;gap:14px;margin-bottom:16px;flex-wrap:wrap}
+.lnum{font:800 15px var(--sans);color:#fff;background:linear-gradient(135deg,var(--blue),var(--mag));border-radius:10px;padding:7px 12px;box-shadow:0 5px 16px rgba(122,80,220,.4)}
+.lhead h3{font-size:22px;font-weight:800;letter-spacing:-.3px}
+.ltag{font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--cyan);border:1px solid rgba(63,210,255,.4);border-radius:999px;padding:4px 10px}
+.lesson p{color:#c9d1f2;font-size:15.5px;margin-bottom:13px;max-width:78ch}
+.lesson p b,.lesson li b{color:var(--ink)}
+.idea{background:rgba(63,210,255,.07);border:1px solid rgba(63,210,255,.22);border-radius:13px;padding:14px 17px;margin:15px 0;font-size:15px;color:#c9d1f2}
+.idea b{color:var(--cyan)}
+.rule{border-left:3px solid var(--blue);background:rgba(91,140,255,.08);border-radius:0 13px 13px 0;padding:14px 19px;margin:15px 0}
+.rule .rlab{font-size:11px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--blue);margin-bottom:6px}
+.rule .m{font-size:19px}
+.warn{background:rgba(255,178,36,.08);border:1px solid rgba(255,178,36,.3);border-radius:13px;padding:13px 17px;margin:15px 0;font-size:14.5px;color:#e8d9b0}
+.warn b{color:var(--amber)}
+.ex{border:1px solid var(--line);border-radius:14px;margin:16px 0;overflow:hidden}
+.exhead{display:flex;align-items:center;gap:10px;background:rgba(122,152,255,.08);padding:9px 16px;font-size:13px;font-weight:800;color:var(--mut);letter-spacing:.05em}
+.exhead .exn{color:var(--amber)}
+.exbody{padding:13px 18px}
+.steps{display:flex;flex-direction:column;gap:9px}
+.step{display:flex;gap:11px;align-items:baseline}
+.sn{flex:none;width:22px;height:22px;border-radius:7px;background:rgba(122,152,255,.14);color:var(--mut);font:700 11.5px/22px var(--sans);text-align:center;transform:translateY(3px)}
+.step>div{min-width:0}
+.st{color:var(--mut);font-size:13.5px;margin-bottom:2px}
+.sm{font-size:17.5px;overflow-x:auto;padding-bottom:2px}
+.props{width:100%;border-collapse:collapse;font-size:14px;margin:12px 0}
+.props th{font-size:11px;text-transform:uppercase;letter-spacing:.1em;color:var(--dim);text-align:left;padding:7px 12px;border-bottom:1px solid var(--line2)}
+.props td{padding:8px 12px;border-bottom:1px solid var(--line);color:#c9d1f2}
+.props td.m{font-size:15.5px;color:var(--ink)}
+.tscroll{overflow-x:auto}
+.cyclegrid{display:grid;grid-template-columns:repeat(8,1fr);gap:8px;margin:14px 0}
+.cycell{border-radius:11px;padding:9px 4px;text-align:center;border:1px solid var(--line);background:rgba(10,17,40,.6)}
+.cycell .m{font-size:17px;display:block}
+.cycell b{font:italic 700 16px var(--math);display:block;margin-top:3px}
+.cy0 b{color:var(--green)}.cy1 b{color:var(--blue)}.cy2 b{color:var(--mag)}.cy3 b{color:var(--cyan)}
+.cy0{border-color:rgba(61,220,132,.35)}.cy1{border-color:rgba(91,140,255,.4)}.cy2{border-color:rgba(255,79,163,.35)}.cy3{border-color:rgba(63,210,255,.35)}
+.presetrow{display:flex;gap:9px;flex-wrap:wrap;margin:13px 0}
+.tryrow{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px;padding-top:15px;border-top:1px dashed var(--line2)}
+.svgfig{margin:14px 0;text-align:center}
+.svgfig svg{max-width:100%;height:auto;background:rgba(8,13,32,.65);border:1px solid var(--line);border-radius:14px}
+.figcap{font-size:12.5px;color:var(--dim);margin-top:7px}
+.qcases{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:15px 0}
+.qcase{border-radius:13px;padding:13px 15px;border:1px solid var(--line);font-size:13.5px;color:var(--mut)}
+.qcase b{display:block;font-size:15px;margin-bottom:4px}
+.qc-p b{color:var(--green)}.qc-p{border-color:rgba(61,220,132,.35)}
+.qc-z b{color:var(--amber)}.qc-z{border-color:rgba(255,178,36,.35)}
+.qc-n b{color:var(--mag)}.qc-n{border-color:rgba(255,79,163,.35)}
+.lesson ul{margin:0 0 13px 20px;color:#c9d1f2;font-size:15px}
+.lesson li{margin-bottom:5px}
+
+/* ---------- плоскость ---------- */
+.planeGrid{display:grid;grid-template-columns:1.55fr 1fr;gap:20px;align-items:start}
+.plane-box{position:relative;border-radius:18px;overflow:hidden;border:1px solid var(--line2);
+  background:radial-gradient(ellipse at 50% 40%,#0e1738,#080d22 75%);user-select:none;-webkit-user-select:none}
+#xpCanvas{display:block;width:100%;height:540px;cursor:grab;touch-action:none}
+#xpCanvas.grabbing{cursor:grabbing}
+.hintline{font-size:12.5px;color:var(--dim);margin-top:9px}
+.panel{padding:20px 22px;display:flex;flex-direction:column;gap:15px}
+.ctlrow{display:flex;flex-direction:column;gap:5px}
+.ctlrow .lab{display:flex;justify-content:space-between;align-items:center;font-size:13.5px;font-weight:700;color:var(--mut)}
+.val{font:700 13px var(--sans);color:var(--ink);background:rgba(122,152,255,.13);border-radius:7px;padding:2px 9px;min-width:46px;text-align:center}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:22px;background:transparent}
+input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:4px;background:linear-gradient(90deg,var(--blue),var(--mag))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:19px;height:19px;border-radius:50%;background:#fff;border:3px solid var(--blue);margin-top:-6.5px;box-shadow:0 0 10px rgba(91,140,255,.7);transition:.15s}
+input[type=range]::-webkit-slider-thumb:hover{transform:scale(1.15)}
+input[type=range]::-moz-range-track{height:6px;border-radius:4px;background:linear-gradient(90deg,var(--blue),var(--mag))}
+input[type=range]::-moz-range-thumb{width:15px;height:15px;border-radius:50%;background:#fff;border:3px solid var(--blue);box-shadow:0 0 10px rgba(91,140,255,.7)}
+.tglgrid{display:grid;grid-template-columns:1fr 1fr;gap:9px 14px}
+.tgl{display:flex;align-items:center;gap:9px;cursor:pointer;font-size:13.5px;font-weight:600;color:var(--mut)}
+.tgl input{position:absolute;opacity:0;width:0}
+.tgl .track{flex:none;width:38px;height:21px;border-radius:999px;background:#252f5e;position:relative;transition:.2s;border:1px solid var(--line)}
+.tgl .knob{position:absolute;top:2px;left:2px;width:15px;height:15px;border-radius:50%;background:#8b96c8;transition:.2s}
+.tgl input:checked+.track{background:var(--tc,var(--blue));border-color:transparent}
+.tgl input:checked+.track .knob{left:19px;background:#fff}
+.tgl input:focus-visible+.track{outline:2px solid var(--cyan);outline-offset:2px}
+.tgl:hover{color:var(--ink)}
+.sel{background:var(--sur2);color:var(--ink);border:1px solid var(--line2);border-radius:10px;padding:8px 12px;font-size:14px;font-weight:600}
+.btnrow{display:flex;gap:9px;flex-wrap:wrap}
+.readout{border-top:1px dashed var(--line2);padding-top:14px}
+.zbig{font-size:26px;margin-bottom:11px}
+.zbig.flash{animation:zflash .5s ease}
+@keyframes zflash{0%{text-shadow:0 0 22px rgba(63,210,255,.9)}100%{text-shadow:none}}
+.rgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.rchip{background:rgba(10,17,40,.65);border:1px solid var(--line);border-radius:11px;padding:8px 12px}
+.rchip .rl{font-size:10.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--dim)}
+.rchip .rvv{font-size:16px;margin-top:2px}
+.rotbadge{font-size:12px;color:var(--amber);font-weight:700}
+
+/* ---------- калькулятор ---------- */
+.calcgrid{display:grid;grid-template-columns:1.2fr .8fr;gap:20px;align-items:start}
+.calcmain{padding:24px}
+.zrow{display:flex;gap:22px;flex-wrap:wrap;margin-bottom:16px}
+.zi{display:flex;align-items:center;gap:7px}
+.zi .zlab{font:italic 700 18px var(--math)}
+.zi input{width:76px;background:var(--sur2);border:1.5px solid var(--line2);color:var(--ink);border-radius:10px;padding:9px 10px;font-size:16px;font-weight:600;text-align:center;transition:.2s}
+.zi input:focus{outline:none;border-color:var(--cyan);box-shadow:0 0 0 3px rgba(63,210,255,.18)}
+.zi input.bad{border-color:var(--red);box-shadow:0 0 0 3px rgba(255,92,108,.18)}
+.zi .ia{border-color:rgba(91,140,255,.55)} .zi .ib{border-color:rgba(255,79,163,.55)}
+.zi .plus{color:var(--dim);font-weight:700}
+.zi .iunit{font:italic 700 18px var(--math);color:var(--mag)}
+#z2group{transition:.2s}
+#z2group.off{opacity:.35;pointer-events:none}
+.oprow{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.cop{width:46px;height:42px;border-radius:11px;border:1px solid var(--line2);background:rgba(122,152,255,.08);color:var(--ink);font:italic 700 19px var(--math);transition:.15s}
+.cop:hover{background:rgba(122,152,255,.18)}
+.cop.active{background:linear-gradient(135deg,#4a7bf0,#d6338f);border-color:transparent;box-shadow:0 5px 16px rgba(122,80,220,.45)}
+.stp{display:inline-flex;align-items:center;gap:0;border:1px solid var(--line2);border-radius:11px;overflow:hidden}
+.stp button{width:34px;height:40px;background:rgba(122,152,255,.1);border:0;color:var(--ink);font-size:18px;font-weight:700;transition:.15s}
+.stp button:hover{background:rgba(122,152,255,.25)}
+.stp input{width:56px;height:40px;background:var(--sur2);border:0;color:var(--ink);font-size:16px;font-weight:700;text-align:center}
+.stp input:focus{outline:none;background:#182456}
+.methrow{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap}
+.cmeth{font-size:12.5px;font-weight:700;color:var(--mut);background:none;border:1px solid var(--line);border-radius:999px;padding:6px 13px;transition:.15s}
+.cmeth.active{color:var(--ink);border-color:var(--cyan);background:rgba(63,210,255,.12)}
+.stepsbox{max-height:400px;overflow-y:auto;padding:16px 18px;background:rgba(8,13,32,.6);border:1px solid var(--line);border-radius:14px}
+.resline{margin-top:15px;font-size:23px;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.resline .rlabel{font:800 12px var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--green)}
+.errline{color:var(--red);font-size:14.5px;font-weight:600}
+.infoline{color:var(--mut);font-size:14.5px}
+.miniwrap{padding:16px}
+.miniwrap h4{font-size:13px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--dim);margin-bottom:10px}
+.miniplane{display:block;width:100%;height:320px;border-radius:13px;border:1px solid var(--line);background:radial-gradient(ellipse at 50% 40%,#0d1534,#080d22 78%)}
+.legend{display:flex;gap:14px;flex-wrap:wrap;margin-top:10px;font-size:12.5px;color:var(--mut)}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px}
+.wheelcard{margin-top:20px;padding:24px;display:grid;grid-template-columns:250px 1fr;gap:26px;align-items:center}
+.wheelbox svg{width:100%;height:auto;display:block}
+.wnode circle{fill:#141d44;stroke:rgba(122,152,255,.4);stroke-width:1.5;transition:.25s}
+.wnode text{font:italic 700 20px var(--math);fill:var(--ink)}
+.wnode.on circle{fill:var(--amber);stroke:#ffd57a;stroke-width:2.5;filter:drop-shadow(0 0 10px rgba(255,178,36,.8))}
+.wnode.on text{fill:#231a00}
+.wcap{font:700 10.5px var(--sans);fill:var(--dim)}
+.iwctl{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:14px}
+.iwctl .m{font-size:22px}
+.iwres{font-size:26px;margin-top:12px}
+.iwres b{color:var(--amber);font-family:var(--math);font-style:italic}
+
+/* ---------- уравнения ---------- */
+.quadgrid{display:grid;grid-template-columns:1.2fr .8fr;gap:20px;align-items:start}
+.qmain{padding:24px}
+.qrow{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:16px}
+.qrow .m{font-size:21px;color:var(--mut)}
+.dbadge{display:inline-flex;align-items:center;gap:8px;font-size:13.5px;font-weight:800;border-radius:999px;padding:7px 15px;margin-bottom:14px;border:1px solid}
+.dbadge.pos{color:var(--green);border-color:rgba(61,220,132,.5);background:rgba(61,220,132,.09)}
+.dbadge.zero{color:var(--amber);border-color:rgba(255,178,36,.5);background:rgba(255,178,36,.09)}
+.dbadge.neg{color:var(--mag);border-color:rgba(255,79,163,.5);background:rgba(255,79,163,.09)}
+.dbadge.na{color:var(--mut);border-color:var(--line2);background:rgba(122,152,255,.07)}
+
+/* ---------- тренажёр ---------- */
+.pstats{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:20px}
+.pstat{padding:11px 18px;display:flex;align-items:baseline;gap:9px}
+.pstat .pv{font-size:22px;font-weight:800}
+.pstat .pl{font-size:12px;font-weight:700;color:var(--dim);text-transform:uppercase;letter-spacing:.08em}
+#stStreak.hot{color:var(--amber);animation:hot .4s ease}
+@keyframes hot{50%{transform:scale(1.35)}}
+.overall{margin-bottom:22px}
+.ovlab{display:flex;justify-content:space-between;font-size:13px;font-weight:700;color:var(--mut);margin-bottom:6px}
+.ovtrack{height:9px;border-radius:6px;background:#1a2450;overflow:hidden}
+#ovBar{height:100%;width:0;border-radius:6px;background:linear-gradient(90deg,var(--green),var(--cyan));transition:width .6s ease;box-shadow:0 0 12px rgba(61,220,132,.6)}
+.topics{display:grid;grid-template-columns:repeat(4,1fr);gap:11px;margin-bottom:22px}
+.tchip{display:flex;align-items:center;gap:11px;padding:12px 14px;text-align:left;border-radius:14px;border:1px solid var(--line);
+  background:rgba(13,19,48,.75);color:var(--ink);transition:.2s;position:relative}
+.tchip:hover{border-color:var(--line2);transform:translateY(-2px)}
+.tchip.active{border-color:var(--ta);background:linear-gradient(180deg,rgba(122,152,255,.1),rgba(13,19,48,.8));box-shadow:0 0 0 1px var(--ta),0 10px 26px rgba(0,0,0,.4)}
+.ticon{flex:none;width:40px;height:40px;border-radius:11px;display:grid;place-items:center;font:italic 700 15px var(--math);color:var(--ta);background:rgba(10,17,40,.8);border:1px solid var(--line2)}
+.tname{font-size:13.5px;font-weight:700;line-height:1.25}
+.tcount{font-size:11.5px;color:var(--dim);font-weight:700}
+.tchip.mastered .tcount{color:var(--green)}
+.taskcard{padding:26px 28px;max-width:820px}
+.taskcard.shake{animation:shake .4s ease}
+@keyframes shake{20%{transform:translateX(-7px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(3px)}}
+.thead{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:16px}
+.ttitle{font-size:17px;font-weight:800}
+.ttools{margin-left:auto;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.ttools label{font-size:12.5px;color:var(--mut);font-weight:600;display:flex;gap:6px;align-items:center}
+.prompt{font-size:15px;color:var(--mut);margin-bottom:6px}
+.promptexpr{font-size:27px;margin-bottom:18px;overflow-x:auto;padding-bottom:4px}
+#tPlaneWrap{margin-bottom:16px}
+#tCanvas{height:240px}
+.ansrow{display:flex;gap:18px;flex-wrap:wrap;margin-bottom:16px}
+.ansfield{display:flex;align-items:center;gap:9px}
+.ansfield .alab{font:italic 700 17px var(--math);color:var(--mut)}
+.ansfield input{width:100px;background:var(--sur2);border:1.5px solid var(--line2);color:var(--ink);border-radius:11px;padding:11px 12px;font-size:17px;font-weight:700;text-align:center}
+.ansfield input:focus{outline:none;border-color:var(--cyan);box-shadow:0 0 0 3px rgba(63,210,255,.18)}
+.ansfield input:disabled{opacity:.55}
+.choicegrid{display:flex;gap:11px;flex-wrap:wrap;margin-bottom:16px}
+.chbtn{min-width:86px;padding:13px 18px;border-radius:13px;border:1.5px solid var(--line2);background:rgba(122,152,255,.07);color:var(--ink);font:italic 700 20px var(--math);transition:.15s}
+.chbtn:hover{background:rgba(122,152,255,.16)}
+.chbtn.selected{border-color:var(--cyan);background:rgba(63,210,255,.15);box-shadow:0 0 0 1px var(--cyan)}
+.chbtn:disabled{opacity:.55;cursor:not-allowed}
+.feedback{border-radius:13px;padding:13px 17px;font-size:15px;margin-bottom:15px;display:none}
+.feedback.show{display:block}
+.feedback.ok{background:rgba(61,220,132,.1);border:1px solid rgba(61,220,132,.45);color:#bdf3d6}
+.feedback.err{background:rgba(255,92,108,.09);border:1px solid rgba(255,92,108,.4);color:#ffc9cf}
+.feedback.info{background:rgba(63,210,255,.08);border:1px solid rgba(63,210,255,.35);color:#c4ecff}
+.feedback b{color:var(--ink)}
+.hintbox,.solbox{display:none;border:1px dashed var(--line2);border-radius:13px;padding:14px 17px;margin-bottom:15px;font-size:14.5px;color:#c9d1f2}
+.hintbox.show,.solbox.show{display:block}
+.hintbox b{color:var(--amber)}
+.solbox .solh{font-size:12px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--cyan);margin-bottom:10px}
+.taskbtns{display:flex;gap:10px;flex-wrap:wrap}
+.btn.pulse{animation:pulse 1.4s ease infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 7px rgba(61,220,132,.18)}}
+#btnNext{background:linear-gradient(135deg,#1fae62,#2bb3d8)}
+.practicefoot{margin-top:16px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;max-width:820px}
+.practicefoot small{color:var(--dim);font-size:12.5px}
+
+/* ---------- раздатка ---------- */
+.hcontrols{display:flex;gap:14px;flex-wrap:wrap;align-items:center;margin-bottom:22px}
+.hcontrols .varlab{font-size:14px;font-weight:700;color:var(--mut)}
+.ansToggle{display:flex;align-items:center;gap:9px;font-size:13.5px;font-weight:600;color:var(--mut);cursor:pointer}
+.paper{background:var(--paper);color:var(--pink);border-radius:8px;padding:36px 40px;box-shadow:0 26px 70px rgba(0,0,0,.55);
+  --blue:#2b53d8;--mag:#c2186b;--amber:#9a6a00;--green:#177a45;--cyan:#0e7490;--red:#c02735;--violet:#6d4fc4;
+  font-size:14.5px;line-height:1.55;margin-bottom:26px}
+.paperhead{display:flex;align-items:baseline;gap:14px;border-bottom:2.5px solid var(--pink);padding-bottom:12px;margin-bottom:18px;flex-wrap:wrap}
+.paperhead .pm{font:italic 800 26px var(--math);color:var(--blue)}
+.paperhead h3{font-size:21px;font-weight:800;letter-spacing:-.2px}
+.paperhead .ps{margin-left:auto;font-size:12.5px;color:#5a6180;font-weight:600}
+.sheet-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.sblock{border:1.5px solid #d9d4c6;border-radius:10px;padding:13px 16px;break-inside:avoid}
+.sblock h4{font-size:13px;font-weight:800;text-transform:uppercase;letter-spacing:.08em;color:var(--blue);margin-bottom:8px}
+.sblock .m{font-size:15.5px}
+.sblock p{margin-bottom:6px;font-size:13.5px}
+.sblock ul{margin-left:17px;font-size:13.5px}
+.sblock li{margin-bottom:4px}
+.srow{display:flex;justify-content:space-between;gap:10px;padding:3.5px 0;border-bottom:1px dashed #e2ddd0;font-size:14px}
+.srow:last-child{border-bottom:0}
+.wtasks{list-style:none;counter-reset:wt}
+.wtasks li{counter-increment:wt;padding:11px 0 13px;border-bottom:1px dashed #d9d4c6;break-inside:avoid}
+.wtasks li::before{content:counter(wt) ")";font-weight:800;color:var(--blue);margin-right:8px}
+.wt{display:inline;font-weight:600;font-size:14px}
+.wm{font-size:18px;margin:6px 0 4px 24px}
+.wa{margin-left:24px;font-size:13px;color:#5a6180}
+.blank{display:inline-block;width:190px;border-bottom:1.5px dotted #9a94a8;height:1em;vertical-align:baseline}
+.answers{margin-top:20px;break-before:page}
+.answers h4{font-size:15px;font-weight:800;margin-bottom:10px;color:var(--green)}
+.answers ol{columns:3;column-gap:30px;margin-left:20px;font-size:14px}
+.answers li{margin-bottom:6px;break-inside:avoid}
+.no-ans .answers{display:none}
+.paperfoot{margin-top:18px;padding-top:10px;border-top:1.5px solid #d9d4c6;font-size:11.5px;color:#8a8698;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
+
+/* ---------- подвал / fx ---------- */
+footer{position:relative;z-index:1;border-top:1px solid var(--line);padding:34px 0 44px;margin-top:30px}
+.foot{display:flex;justify-content:space-between;gap:18px;flex-wrap:wrap;align-items:center;color:var(--dim);font-size:13.5px}
+.foot .m{color:var(--mut);font-size:15px}
+#fx{position:fixed;inset:0;z-index:120;pointer-events:none}
+#toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,80px);z-index:130;background:#141d44;border:1px solid var(--line2);
+  color:var(--ink);font-size:14px;font-weight:600;border-radius:12px;padding:12px 20px;box-shadow:0 14px 40px rgba(0,0,0,.5);transition:.35s;opacity:0}
+#toast.show{transform:translate(-50%,0);opacity:1}
+
+/* ---------- адаптив ---------- */
+@media (max-width:1020px){
+  .theorygrid{grid-template-columns:1fr}
+  .toc{position:static;flex-direction:row;overflow-x:auto;padding-bottom:6px}
+  .toclink{white-space:nowrap}
+  .planeGrid,.calcgrid,.quadgrid{grid-template-columns:1fr}
+  .topics{grid-template-columns:repeat(2,1fr)}
+  .wheelcard{grid-template-columns:1fr}
+  .wheelbox{max-width:260px;margin:0 auto}
+}
+@media (max-width:900px){
+  .herogrid{grid-template-columns:1fr}
+  .eqwrap{max-width:440px}
+  .route{grid-template-columns:1fr}
+  #xpCanvas{height:420px}
+  .qcases{grid-template-columns:1fr}
+}
+@media (max-width:860px){
+  .navlinks{display:none;position:absolute;top:var(--navh);left:0;right:0;flex-direction:column;background:rgba(6,10,26,.97);
+    border-bottom:1px solid var(--line);padding:12px 20px 18px;gap:2px}
+  #nav.open .navlinks{display:flex}
+  .nlink{padding:12px}
+  #burger{display:block;margin-left:auto}
+  #sndbtn{margin-left:0}
+  .navlinks{margin-left:0}
+  #sndbtn .sndtxt{display:none}
+}
+@media (max-width:640px){
+  .sec{padding:64px 0}
+  .lesson{padding:22px 18px}
+  .cyclegrid{grid-template-columns:repeat(4,1fr)}
+  .topics{grid-template-columns:1fr 1fr}
+  .taskcard{padding:20px 16px}
+  .paper{padding:24px 18px}
+  .sheet-grid{grid-template-columns:1fr}
+  .answers ol{columns:2}
+  #xpCanvas{height:360px}
+  .tglgrid{grid-template-columns:1fr}
+  .promptexpr{font-size:22px}
+  .logo .logotxt{display:none}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}
+  html{scroll-behavior:auto}
+}
+
+/* ---------- печать ---------- */
+@page{size:A4;margin:13mm}
+@media print{
+  body{background:#fff!important;color:#111}
+  .bg,#nav,#readbar,#fx,#toast,footer,.no-print{display:none!important}
+  main{position:static}
+  .sec{display:none!important;padding:0}
+  #handout{display:block!important}
+  #handout .wrap{max-width:none;padding:0}
+  #handout .sechead,#handout .lead{display:none}
+  .rv{opacity:1!important;transform:none!important}
+  .paper{box-shadow:none;border-radius:0;padding:0;margin:0 0 10mm;background:#fff;
+    -webkit-print-color-adjust:exact;print-color-adjust:exact}
+  body.print-sheet .worksheet-doc{display:none!important}
+  body.print-worksheet .sheet-doc{display:none!important}
+  .sheet-grid{grid-template-columns:1fr 1fr}
+  .answers ol{columns:3}
+}
+</style>
+</head>
+<body>
+
+<div class="bg" aria-hidden="true">
+  <div class="gridlayer"></div>
+  <div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div>
+  <div class="grain"></div>
+</div>
+<div id="readbar"></div>
+
+<nav id="nav">
+  <div class="navin">
+    <a class="logo" href="#top"><span class="logomark">i</span><span class="logotxt">Комплексные числа</span></a>
+    <div class="navlinks" id="navlinks">
+      <a class="nlink" href="#theory">Теория</a>
+      <a class="nlink" href="#plane">Плоскость</a>
+      <a class="nlink" href="#calc">Калькулятор</a>
+      <a class="nlink" href="#quad">Уравнения</a>
+      <a class="nlink" href="#practice">Тренажёр</a>
+      <a class="nlink" href="#handout">Раздатка</a>
+    </div>
+    <button id="sndbtn" type="button" aria-pressed="true" title="Звук включён">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M3 9v6h4l5 4V5L7 9H3z" fill="currentColor" stroke="none"/>
+        <g id="sndOn"><path d="M16 8.5a5 5 0 0 1 0 7"/><path d="M18.6 5.8a9 9 0 0 1 0 12.4"/></g>
+        <g id="sndOff" style="display:none"><path d="M16.5 9.5l5 5"/><path d="M21.5 9.5l-5 5"/></g>
+      </svg>
+      <span class="sndtxt">Звук</span><span class="dot"></span>
+    </button>
+    <button id="burger" type="button" aria-label="Меню" aria-expanded="false"><span></span><span></span><span></span></button>
+  </div>
+</nav>
+
+<main>
+<!-- ================= ГЕРОЙ ================= -->
+<header id="top">
+  <canvas id="heroCanvas" aria-hidden="true"></canvas>
+  <div class="wrap herogrid">
+    <div>
+      <div class="kicker" style="--acc:var(--cyan)">Раздел 2 · интерактивный учебник</div>
+      <h1>Комплексные числа — <span class="grad">наглядно и по шагам</span></h1>
+      <p class="heroLead">Для тех, кто давно не открывал учебник математики. Пять тем с разобранными примерами, живая плоскость, калькулятор с решениями и тренажёр с бесконечными задачами. Всё работает прямо в этом файле — без интернета.</p>
+      <div class="ctas">
+        <a class="btn primary" href="#theory">Начать обучение
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+        <a class="btn ghost" href="#practice">Сразу к задачам</a>
+        <a class="textlink" href="#handout">Распечатать раздатку →</a>
+      </div>
+      <div class="heroChips">
+        <span class="hchip"><b>5</b> тем теории</span>
+        <span class="hchip"><b>15</b> разобранных примеров</span>
+        <span class="hchip"><b>8</b> типов задач · ∞ вариантов</span>
+        <span class="hchip">офлайн · один файл</span>
+      </div>
+    </div>
+    <div class="eqwrap">
+      <div class="eqcard card">
+        <div class="eq-tag">С этого всё началось</div>
+        <div class="eq m">x<sup>2</sup> + 1 = 0</div>
+        <div class="eq m">x<sup>2</sup> = −1</div>
+        <div class="eq-note">Квадрат обычного числа не бывает отрицательным…<br>значит, нужны новые числа.</div>
+        <div class="eq-i"><span class="m">i<sup>2</sup> = −1</span><span class="eq-badge">мнимая единица</span></div>
+        <div class="eq-ok m">x = ±i<span>✓ решено</span></div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="route">
+    <a class="rcard card rv" href="#theory" style="--rc:var(--blue)"><span class="rn">ШАГ 01</span><h3>Читайте теорию</h3><p>Пять коротких тем — как в учебнике, только понятнее: идея, правило, пример, типичная ошибка.</p></a>
+    <a class="rcard card rv" href="#plane" style="--rc:var(--mag)"><span class="rn">ШАГ 02</span><h3>Крутите плоскость</h3><p>Каждое правило видно глазами: вектор, угол, отражение, поворот при умножении на i.</p></a>
+    <a class="rcard card rv" href="#practice" style="--rc:var(--green)"><span class="rn">ШАГ 03</span><h3>Решайте задачи</h3><p>Тренажёр проверит ответ, покажет разбор по шагам и посчитает вашу серию побед.</p></a>
+  </div>
+</div>
+
+<!-- ================= ТЕОРИЯ ================= -->
+<section class="sec" id="theory" style="--acc:var(--blue)">
+  <div class="wrap">
+    <div class="sechead rv"><div class="kicker">01 · Теория</div><h2>Пять тем — от «что это вообще» до квадратных уравнений</h2>
+    <p class="lead">Совет из учебника: не пытайтесь представить комплексное число «в жизни» — это как вообразить четвёртое измерение. Работать с ними при этом не сложнее, чем с обычными числами: достаточно нескольких правил.</p></div>
+    <div class="theorygrid">
+      <nav class="toc rv" aria-label="Темы">
+        <a class="toclink" href="#l21"><i>2.1</i>Что такое z</a>
+        <a class="toclink" href="#l22"><i>2.2</i>Действия</a>
+        <a class="toclink" href="#l23"><i>2.3</i>Плоскость</a>
+        <a class="toclink" href="#l24"><i>2.4</i>Модуль и угол</a>
+        <a class="toclink" href="#l25"><i>2.5</i>Уравнения</a>
+      </nav>
+      <div>
+
+      <!-- 2.1 -->
+      <article class="lesson card rv" id="l21">
+        <div class="lhead"><span class="lnum">2.1</span><h3>Что такое комплексное число</h3><span class="ltag">база</span></div>
+        <p>Уравнение <span class="m">x<sup>2</sup> = −1</span> не имеет решений среди обычных (действительных) чисел: квадрат любого числа неотрицателен. Чтобы <b>любое</b> квадратное уравнение было разрешимо, математики расширили множество чисел: добавили <b>мнимую единицу</b> <span class="m">i</span>, для которой по определению</p>
+        <div class="rule"><div class="rlab">Определение</div><span class="m">i<sup>2</sup> = −1, &nbsp; z = a + bi</span> — где <span class="m">a</span> и <span class="m">b</span> — обычные действительные числа.</div>
+        <div class="idea">💡 <b>a + bi — это ОДНО число, а не сложение.</b> Оно задаётся парой чисел: <span class="m cre">a = Re z</span> — действительная часть, <span class="m cim">b = Im z</span> — мнимая часть. Слово «комплекс» (лат. complexus) — «связь, сочетание»: два числа, образующие единое целое. На этом сайте действительная часть всегда <span class="cre">синяя</span>, мнимая — <span class="cim">розовая</span>.</div>
+        <p><b>Равенство:</b> <span class="m">a₁ + b₁i = a₂ + b₂i</span> тогда и только тогда, когда <span class="m">a₁ = a₂</span> и <span class="m">b₁ = b₂</span>. Число равно нулю, когда обе части нулевые.</p>
+        <ul>
+          <li>при <span class="m">b = 0</span> число совпадает с обычным: <span class="m">a + 0i = a</span>;</li>
+          <li>при <span class="m">a = 0</span> число называется <b>чисто мнимым</b>: <span class="m">0 + bi = bi</span>;</li>
+          <li><b>сопряжённые</b> <span class="m">z = a + bi</span> и <span class="m">z̄ = a − bi</span> — отличаются знаком мнимой части;</li>
+          <li><b>противоположные</b> <span class="m">z = a + bi</span> и <span class="m">−z = −a − bi</span> — отличаются обоими знаками.</li>
+        </ul>
+        <div class="ex"><div class="exhead"><span class="exn">Пример 1</span> Назовите Re и Im</div><div class="exbody"><div class="tscroll"><table class="props">
+          <tr><th>Число</th><th>Re z</th><th>Im z</th></tr>
+          <tr><td class="m">2 − 3i</td><td class="m cre">2</td><td class="m cim">−3</td></tr>
+          <tr><td class="m">3i + 9</td><td class="m cre">9</td><td class="m cim">3</td></tr>
+          <tr><td class="m">5i</td><td class="m cre">0</td><td class="m cim">5</td></tr>
+          <tr><td class="m">12</td><td class="m cre">12</td><td class="m cim">0</td></tr>
+        </table></div></div></div>
+        <div class="ex"><div class="exhead"><span class="exn">Примеры 2–3</span> Сопряжённые и противоположные</div><div class="exbody">
+          <p style="margin-bottom:6px">Сопряжённые: <span class="m">2 − 3i</span> и <span class="m">2 + 3i</span>; &nbsp;<span class="m">−4 − i</span> и <span class="m">−4 + i</span>.</p>
+          <p style="margin-bottom:0">Противоположные: <span class="m">−3 − 4i</span> и <span class="m">3 + 4i</span>; &nbsp;<span class="m">−5 + 2i</span> и <span class="m">5 − 2i</span>.</p>
+        </div></div>
+        <div class="svgfig">
+          <svg viewBox="0 0 300 220" width="300" role="img" aria-label="z, сопряжённое и противоположное на плоскости">
+            <g stroke="rgba(122,152,255,.13)" stroke-width="1"><path d="M48 8v204M82 8v204M116 8v204M184 8v204M218 8v204M252 8v204M286 8v204"/><path d="M12 42h276M12 76h276M12 144h276M12 178h276"/></g>
+            <path d="M10 110h278" stroke="rgba(190,205,255,.55)" stroke-width="1.4"/><path d="M288 110l-8-4v8z" fill="rgba(190,205,255,.7)"/>
+            <path d="M150 212V10" stroke="rgba(190,205,255,.55)" stroke-width="1.4"/><path d="M150 10l-4 8h8z" fill="rgba(190,205,255,.7)"/>
+            <text x="274" y="100" fill="#9fa9d6" font-size="12" font-style="italic" font-family="Cambria">Re</text>
+            <text x="158" y="20" fill="#9fa9d6" font-size="12" font-style="italic" font-family="Cambria">Im</text>
+            <path d="M218 76v68" stroke="#ff4fa3" stroke-width="1" stroke-dasharray="3 4" opacity=".6"/>
+            <path d="M150 110L218 76" stroke="#5b8cff" stroke-width="2.5"/><circle cx="218" cy="76" r="5.5" fill="#5b8cff"/><circle cx="218" cy="76" r="2" fill="#fff"/>
+            <path d="M150 110L218 144" stroke="#ff4fa3" stroke-width="2" stroke-dasharray="6 5"/><circle cx="218" cy="144" r="5" fill="#ff4fa3"/>
+            <path d="M150 110L82 144" stroke="#a78bfa" stroke-width="2" stroke-dasharray="2 5"/><circle cx="82" cy="144" r="5" fill="#a78bfa"/>
+            <text x="226" y="70" fill="#5b8cff" font-size="13" font-weight="700" font-style="italic" font-family="Cambria">z = 2+i</text>
+            <text x="226" y="160" fill="#ff4fa3" font-size="13" font-weight="700" font-style="italic" font-family="Cambria">z̄ = 2−i</text>
+            <text x="16" y="166" fill="#a78bfa" font-size="13" font-weight="700" font-style="italic" font-family="Cambria">−z = −2−i</text>
+          </svg>
+          <div class="figcap">Сопряжённое — зеркальное отражение относительно оси Re, противоположное — поворот на 180°.</div>
+        </div>
+        <div class="warn">⚠ <b>Типичная ошибка:</b> Im(2 − 3i) = −3, а не «−3i». Мнимая часть — это коэффициент <b>без</b> i. И сначала приведите число к виду a + bi: в записи 3i + 9 действительная часть — 9.</div>
+        <div class="tryrow">
+          <button class="chipbtn goplane" type="button" data-a="2" data-b="-3">2 − 3i на плоскости →</button>
+          <a class="chipbtn" href="#practice">Тренажёр: Re и Im →</a>
+        </div>
+      </article>
+
+      <!-- 2.2 -->
+      <article class="lesson card rv" id="l22">
+        <div class="lhead"><span class="lnum">2.2</span><h3>Действия: складываем, умножаем, делим</h3><span class="ltag">практика</span></div>
+        <p>Хорошая новость: комплексные числа складываются и умножаются как обычные двучлены — нужно лишь помнить, что <span class="m">i<sup>2</sup> = −1</span>.</p>
+        <div class="rule"><div class="rlab">Сложение и вычитание</div><span class="m">(a₁ + b₁i) ± (a₂ + b₂i) = (a₁ ± a₂) + (b₁ ± b₂)i</span><br><span style="font-size:13.5px;color:var(--mut)">Отдельно действительные части, отдельно мнимые — как «яблоки с яблоками».</span></div>
+        <div class="ex"><div class="exhead"><span class="exn">Примеры 4–5</span> Сумма и разность</div><div class="exbody"><div class="steps">
+          <div class="step"><span class="sn">4</span><div><div class="sm m">(3 − i) + (−1 + 2i) = (3 + (−1)) + (−1 + 2)i = <b>2 + i</b></div></div></div>
+          <div class="step"><span class="sn">5</span><div><div class="sm m">(4 − 2i) − (−3 + 2i) = (4 − (−3)) + (−2 − 2)i = <b>7 − 4i</b></div></div></div>
+        </div></div></div>
+        <div class="rule"><div class="rlab">Умножение</div><span class="m">(a₁ + b₁i)(a₂ + b₂i) = (a₁a₂ − b₁b₂) + (a₁b₂ + a₂b₁)i</span><br><span style="font-size:13.5px;color:var(--mut)">На практике проще раскрыть скобки «каждое на каждое» и заменить i² на −1.</span></div>
+        <div class="ex"><div class="exhead"><span class="exn">Пример 6</span> (2 + 3i)(5 − 7i) — два способа</div><div class="exbody"><div class="steps">
+          <div class="step"><span class="sn">1</span><div><div class="st">По формуле:</div><div class="sm m">(2·5 − 3·(−7)) + (2·(−7) + 3·5)i = (10 + 21) + (−14 + 15)i = <b>31 + i</b></div></div></div>
+          <div class="step"><span class="sn">2</span><div><div class="st">Раскрытием скобок:</div><div class="sm m">10 − 14i + 15i − 21i<sup>2</sup> = 10 − 14i + 15i + 21 = <b>31 + i</b></div></div></div>
+        </div></div></div>
+        <div class="idea">💡 <b>Ключевое свойство сопряжённых:</b> <span class="m">(a + bi)(a − bi) = a<sup>2</sup> + b<sup>2</sup></span> — всегда действительное число! Именно оно спасает при делении.</div>
+        <div class="rule"><div class="rlab">Деление</div><span class="m"><span class="frac"><span class="num">a₁ + b₁i</span><span class="den">a₂ + b₂i</span></span> = <span class="frac"><span class="num">a₁a₂ + b₁b₂</span><span class="den">a₂² + b₂²</span></span> + <span class="frac"><span class="num">a₂b₁ − a₁b₂</span><span class="den">a₂² + b₂²</span></span> i</span><br><span style="font-size:13.5px;color:var(--mut)">Правило: умножьте числитель и знаменатель на число, <b>сопряжённое знаменателю</b> — знаменатель станет действительным. Делить можно, если z₂ ≠ 0.</span></div>
+        <div class="ex"><div class="exhead"><span class="exn">Пример 7</span> (2 − 3i) / (5 + 2i)</div><div class="exbody"><div class="steps">
+          <div class="step"><span class="sn">1</span><div><div class="st">Умножаем на сопряжённое знаменателю (5 − 2i):</div><div class="sm m"><span class="frac"><span class="num">(2 − 3i)(5 − 2i)</span><span class="den">(5 + 2i)(5 − 2i)</span></span> = <span class="frac"><span class="num">10 − 4i − 15i + 6i<sup>2</sup></span><span class="den">25 + 4</span></span> = <span class="frac"><span class="num">4 − 19i</span><span class="den">29</span></span></div></div></div>
+          <div class="step"><span class="sn">2</span><div><div class="st">Делим каждую часть:</div><div class="sm m">= <b><span class="frac"><span class="num">4</span><span class="den">29</span></span> − <span class="frac"><span class="num">19</span><span class="den">29</span></span> i</b></div></div></div>
+        </div></div></div>
+        <div class="tscroll"><table class="props">
+          <tr><th>Свойство</th><th>Сложение</th><th>Умножение</th></tr>
+          <tr><td>Перестановка (коммутативность)</td><td class="m">z₁ + z₂ = z₂ + z₁</td><td class="m">z₁z₂ = z₂z₁</td></tr>
+          <tr><td>Группировка (ассоциативность)</td><td class="m">(z₁ + z₂) + z₃ = z₁ + (z₂ + z₃)</td><td class="m">(z₁z₂)z₃ = z₁(z₂z₃)</td></tr>
+          <tr><td>Распределительность</td><td class="m">—</td><td class="m">(z₁ + z₂)z₃ = z₁z₃ + z₂z₃</td></tr>
+          <tr><td>Особое</td><td class="m">z + (−z) = 0</td><td class="m">z · z̄ = a² + b²</td></tr>
+        </table></div>
+        <p><b>Степени мнимой единицы</b> повторяются с периодом 4. Правило: <b>разделите показатель на 4 и возьмите остаток</b> — цвет ячейки = остаток.</p>
+        <div class="cyclegrid">
+          <div class="cycell cy1"><span class="m">i<sup>1</sup></span><b>i</b></div>
+          <div class="cycell cy2"><span class="m">i<sup>2</sup></span><b>−1</b></div>
+          <div class="cycell cy3"><span class="m">i<sup>3</sup></span><b>−i</b></div>
+          <div class="cycell cy0"><span class="m">i<sup>4</sup></span><b>1</b></div>
+          <div class="cycell cy1"><span class="m">i<sup>5</sup></span><b>i</b></div>
+          <div class="cycell cy2"><span class="m">i<sup>6</sup></span><b>−1</b></div>
+          <div class="cycell cy3"><span class="m">i<sup>7</sup></span><b>−i</b></div>
+          <div class="cycell cy0"><span class="m">i<sup>8</sup></span><b>1</b></div>
+        </div>
+        <div class="ex"><div class="exhead"><span class="exn">Пример 8</span> (i³⁶ + i¹⁷) · i²³</div><div class="exbody"><div class="steps">
+          <div class="step"><span class="sn">1</span><div><div class="sm m">i<sup>36</sup> = (i<sup>4</sup>)<sup>9</sup> = 1; &nbsp; i<sup>17</sup> = i<sup>4·4+1</sup> = i; &nbsp; i<sup>23</sup> = i<sup>4·5+3</sup> = i<sup>3</sup> = −i</div></div></div>
+          <div class="step"><span class="sn">2</span><div><div class="sm m">(1 + i)(−i) = −i − i<sup>2</sup> = <b>1 − i</b></div></div></div>
+        </div></div></div>
+        <div class="ex"><div class="exhead"><span class="exn">Пример 9</span> (4 + 2i)³ — по формуле куба суммы</div><div class="exbody"><div class="steps">
+          <div class="step"><span class="sn">1</span><div><div class="sm m">4<sup>3</sup> + 3·4<sup>2</sup>·2i + 3·4·(2i)<sup>2</sup> + (2i)<sup>3</sup> = 64 + 96i − 48 − 8i = <b>16 + 88i</b></div></div></div>
+        </div></div></div>
+        <div class="warn">⚠ <b>Типичные ошибки:</b> i² = −1 (не +1!); (2i)² = 4i² = −4; при делении умножаем на сопряжённое <b>знаменателю</b>, а не числителю; знаки при вычитании «−(−3) = +3».</div>
+        <div class="tryrow">
+          <a class="chipbtn" href="#calc">Калькулятор с разбором →</a>
+          <a class="chipbtn" href="#practice">Тренажёр: действия и степени i →</a>
+        </div>
+      </article>
+
+      <!-- 2.3 -->
+      <article class="lesson card rv" id="l23">
+        <div class="lhead"><span class="lnum">2.3</span><h3>Геометрия: число = точка = вектор</h3><span class="ltag">наглядно</span></div>
+        <p>Комплексное число <span class="m">a + bi</span> изображается <b>точкой M(a; b)</b> на плоскости: по горизонтальной оси откладываем действительную часть, по вертикальной — мнимую. Ось X называется <b>действительной (Re)</b>, ось Y — <b>мнимой (Im)</b>. Если вы помните координаты точек из школы — вы уже умеете рисовать комплексные числа.</p>
+        <p>Число также изображают <b>вектором</b> из начала координат в эту точку. Сложение чисел = сложение векторов (правило параллелограмма), а умножение оказывается поворотом с растяжением — это видно в интерактивной плоскости ниже.</p>
+        <div class="ex"><div class="exhead"><span class="exn">Пример 10</span> Постройте точки: 1; −i; −1 + i; 2 − 3i</div><div class="exbody">
+          <div class="svgfig" style="margin:4px 0">
+            <svg viewBox="0 0 300 240" width="300" role="img" aria-label="Четыре точки на комплексной плоскости">
+              <g stroke="rgba(122,152,255,.13)" stroke-width="1"><path d="M50 14v210M80 14v210M110 14v210M170 14v210M200 14v210M230 14v210M260 14v210"/><path d="M20 44h264M20 74h264M20 134h264M20 164h264M20 194h264"/></g>
+              <path d="M14 104h274" stroke="rgba(190,205,255,.55)" stroke-width="1.4"/><path d="M288 104l-8-4v8z" fill="rgba(190,205,255,.7)"/>
+              <path d="M140 226V12" stroke="rgba(190,205,255,.55)" stroke-width="1.4"/><path d="M140 12l-4 8h8z" fill="rgba(190,205,255,.7)"/>
+              <text x="272" y="94" fill="#9fa9d6" font-size="12" font-style="italic" font-family="Cambria">Re</text>
+              <text x="148" y="22" fill="#9fa9d6" font-size="12" font-style="italic" font-family="Cambria">Im</text>
+              <g font-size="10" fill="#707cb0" font-family="Segoe UI"><text x="167" y="117">1</text><text x="197" y="117">2</text><text x="104" y="117">−1</text><text x="126" y="77">1</text><text x="120" y="197">−3</text></g>
+              <circle cx="170" cy="104" r="5.5" fill="#5b8cff"/><circle cx="170" cy="104" r="2" fill="#fff"/>
+              <circle cx="140" cy="134" r="5.5" fill="#ff4fa3"/><circle cx="140" cy="134" r="2" fill="#fff"/>
+              <circle cx="110" cy="74" r="5.5" fill="#ffb224"/><circle cx="110" cy="74" r="2" fill="#fff"/>
+              <circle cx="200" cy="194" r="5.5" fill="#3ddc84"/><circle cx="200" cy="194" r="2" fill="#fff"/>
+              <g font-size="12.5" font-weight="700" font-style="italic" font-family="Cambria">
+                <text x="178" y="98" fill="#5b8cff">а) 1</text><text x="148" y="142" fill="#ff4fa3">б) −i</text>
+                <text x="116" y="66" fill="#ffb224">в) −1+i</text><text x="208" y="200" fill="#3ddc84">г) 2−3i</text></g>
+            </svg>
+          </div>
+          <div class="presetrow">
+            <button class="chipbtn goplane" type="button" data-a="1" data-b="0">Показать 1 →</button>
+            <button class="chipbtn goplane" type="button" data-a="0" data-b="-1">−i →</button>
+            <button class="chipbtn goplane" type="button" data-a="-1" data-b="1">−1 + i →</button>
+            <button class="chipbtn goplane" type="button" data-a="2" data-b="-3">2 − 3i →</button>
+          </div>
+        </div></div>
+        <div class="idea">💡 На действительной оси живут обычные числа, на мнимой — чисто мнимые. Всё остальное «расселено» по четырём четвертям плоскости.</div>
+      </article>
+
+      <!-- 2.4 -->
+      <article class="lesson card rv" id="l24">
+        <div class="lhead"><span class="lnum">2.4</span><h3>Модуль и аргумент: длина и угол</h3><span class="ltag">геометрия</span></div>
+        <p><b>Модуль</b> <span class="m">|z|</span> — длина вектора, изображающего число. По теореме Пифагора:</p>
+        <div class="rule"><div class="rlab">Модуль</div><span class="m">|z| = r = <span class="sqrt">√<span class="rad">a² + b²</span></span></span> &nbsp;<span style="font-size:13.5px;color:var(--mut)">— всегда неотрицательное действительное число.</span></div>
+        <div class="svgfig">
+          <svg viewBox="0 0 280 210" width="280" role="img" aria-label="Модуль как гипотенуза: 3-4-5">
+            <g stroke="rgba(122,152,255,.12)" stroke-width="1"><path d="M78 16v180M110 16v180M142 16v180M174 16v180M206 16v180"/><path d="M20 136h240M20 104h240M20 72h240M20 40h240"/></g>
+            <path d="M18 168h246" stroke="rgba(190,205,255,.55)" stroke-width="1.4"/><path d="M264 168l-8-4v8z" fill="rgba(190,205,255,.7)"/>
+            <path d="M46 194V14" stroke="rgba(190,205,255,.55)" stroke-width="1.4"/><path d="M46 14l-4 8h8z" fill="rgba(190,205,255,.7)"/>
+            <path d="M46 168h96" stroke="#5b8cff" stroke-width="1.6" stroke-dasharray="5 4"/>
+            <path d="M142 168V40" stroke="#ff4fa3" stroke-width="1.6" stroke-dasharray="5 4"/>
+            <path d="M134 168v-8h8" stroke="#707cb0" stroke-width="1.2" fill="none"/>
+            <path d="M46 168L142 40" stroke="#5b8cff" stroke-width="3"/>
+            <path d="M142 40l-10.5 4.2 6.4 4.9z" fill="#5b8cff"/>
+            <circle cx="142" cy="40" r="5.5" fill="#5b8cff"/><circle cx="142" cy="40" r="2" fill="#fff"/>
+            <path d="M70 168A24 24 0 0 0 60.4 148.8" stroke="#ffb224" stroke-width="2" fill="none"/>
+            <g font-style="italic" font-family="Cambria" font-weight="700">
+              <text x="86" y="186" fill="#5b8cff" font-size="13">a = 3</text>
+              <text x="150" y="108" fill="#ff4fa3" font-size="13">b = 4</text>
+              <text x="58" y="94" fill="#5b8cff" font-size="14">|z| = 5</text>
+              <text x="76" y="152" fill="#ffb224" font-size="13">φ</text>
+              <text x="150" y="34" fill="#eef1ff" font-size="13">z = 3+4i</text></g>
+          </svg>
+          <div class="figcap">Модуль — гипотенуза прямоугольного треугольника с катетами a и b.</div>
+        </div>
+        <p><b>Аргумент</b> <span class="m">Arg z</span> (для z ≠ 0) — угол между положительным направлением оси Re и вектором числа. Против часовой стрелки угол <b>положительный</b>, по часовой — отрицательный. Главное значение обозначают <span class="m">φ</span>:</p>
+        <div class="rule"><div class="rlab">Аргумент</div><span class="m">tg φ = <span class="frac"><span class="num">b</span><span class="den">a</span></span>, &nbsp; Arg z = φ + 2πk, &nbsp; k ∈ ℤ</span><br><span style="font-size:13.5px;color:var(--mut)">Угол можно «накручивать» полными оборотами — число не изменится. Поэтому аргументов бесконечно много.</span></div>
+        <div class="warn">⚠ <b>Осторожно с четвертью!</b> Формула arctg(b/a) сама по себе не различает противоположные четверти. Смотрите, где лежит точка: I — φ = arctg(b/a); II — прибавьте 180°; III — отнимите 180°; IV — угол получится отрицательным (или добавьте 360°).</div>
+        <div class="ex"><div class="exhead"><span class="exn">Пример 11</span> z = ½ − (√3/2)i</div><div class="exbody"><div class="steps">
+          <div class="step"><span class="sn">1</span><div><div class="st">Модуль:</div><div class="sm m">|z| = <span class="sqrt">√<span class="rad">(½)² + (√3/2)²</span></span> = <span class="sqrt">√<span class="rad">¼ + ¾</span></span> = <b>1</b></div></div></div>
+          <div class="step"><span class="sn">2</span><div><div class="st">Точка (½; −√3/2) лежит в IV четверти, tg φ = −√3:</div><div class="sm m">φ = −60° = −<span class="frac"><span class="num">π</span><span class="den">3</span></span> &nbsp;(то же, что 300° = <span class="frac"><span class="num">5π</span><span class="den">3</span></span>)</div></div></div>
+          <div class="step"><span class="sn">3</span><div><div class="sm m">Arg z = −<span class="frac"><span class="num">π</span><span class="den">3</span></span> + 2πk, &nbsp; k ∈ ℤ</div></div></div>
+        </div></div></div>
+        <div class="tryrow">
+          <button class="chipbtn goplane" type="button" data-a="0.5" data-b="-0.8660254" data-ex="11">Пример 11 на плоскости →</button>
+          <button class="chipbtn goplane" type="button" data-a="3" data-b="4">3 + 4i: модуль 5 →</button>
+          <a class="chipbtn" href="#practice">Тренажёр: модуль и угол →</a>
+        </div>
+      </article>
+
+      <!-- 2.5 -->
+      <article class="lesson card rv" id="l25">
+        <div class="lhead"><span class="lnum">2.5</span><h3>Квадратные уравнения: теперь решаются все</h3><span class="ltag">финал</span></div>
+        <p>Возвращаемся к началу: <span class="m">ax<sup>2</sup> + bx + c = 0</span>, дискриминант <span class="m">D = b<sup>2</sup> − 4ac</span>. Раньше при D &lt; 0 мы писали «корней нет». Теперь честный ответ: <b>действительных корней нет, а комплексные — есть</b>, и их два.</p>
+        <div class="qcases">
+          <div class="qcase qc-p"><b>D &gt; 0</b>два действительных корня: <span class="m">x = (−b ± √D) / 2a</span></div>
+          <div class="qcase qc-z"><b>D = 0</b>один корень: <span class="m">x = −b / 2a</span></div>
+          <div class="qcase qc-n"><b>D &lt; 0</b>два комплексных: <span class="m">√D = i√|D|</span>, дальше та же формула</div>
+        </div>
+        <div class="rule"><div class="rlab">Главный приём</div><span class="m"><span class="sqrt">√<span class="rad">−N</span></span> = i<span class="sqrt">√<span class="rad">N</span></span></span> &nbsp;<span style="font-size:13.5px;color:var(--mut)">например, √(−36) = 6i, а √(−56) = √56·i = 2√14·i.</span></div>
+        <div class="ex"><div class="exhead"><span class="exn">Пример 12</span> x² − 4x + 5 = 0</div><div class="exbody"><div class="steps">
+          <div class="step"><span class="sn">1</span><div><div class="sm m">D = 16 − 20 = −4 &lt; 0, &nbsp; <span class="sqrt">√<span class="rad">D</span></span> = 2i</div></div></div>
+          <div class="step"><span class="sn">2</span><div><div class="sm m">x = <span class="frac"><span class="num">4 ± 2i</span><span class="den">2</span></span> = <b>2 ± i</b></div></div></div>
+        </div></div></div>
+        <div class="ex"><div class="exhead"><span class="exn">Пример 13</span> x² − x + 10 = 0</div><div class="exbody"><div class="steps">
+          <div class="step"><span class="sn">1</span><div><div class="sm m">D = 1 − 40 = −39, &nbsp; <span class="sqrt">√<span class="rad">D</span></span> = i<span class="sqrt">√<span class="rad">39</span></span></div></div></div>
+          <div class="step"><span class="sn">2</span><div><div class="sm m">x = <span class="frac"><span class="num">1 ± i<span class="sqrt">√<span class="rad">39</span></span></span><span class="den">2</span></span> = <b><span class="frac"><span class="num">1</span><span class="den">2</span></span> ± <span class="frac"><span class="num"><span class="sqrt">√<span class="rad">39</span></span></span><span class="den">2</span></span> i</b></div></div></div>
+        </div></div></div>
+        <div class="ex"><div class="exhead"><span class="exn">Примеры 14–15</span> Ещё два уравнения</div><div class="exbody"><div class="steps">
+          <div class="step"><span class="sn">14</span><div><div class="sm m">x<sup>2</sup> − 4x + 13 = 0: &nbsp; D = −36, &nbsp; x = <span class="frac"><span class="num">4 ± 6i</span><span class="den">2</span></span> = <b>2 ± 3i</b></div></div></div>
+          <div class="step"><span class="sn">15</span><div><div class="sm m">x<sup>2</sup> − 2x + 15 = 0: &nbsp; D = −56, &nbsp; <span class="sqrt">√<span class="rad">56</span></span> = 2<span class="sqrt">√<span class="rad">14</span></span>, &nbsp; x = <span class="frac"><span class="num">2 ± 2i<span class="sqrt">√<span class="rad">14</span></span></span><span class="den">2</span></span> = <b>1 ± i<span class="sqrt">√<span class="rad">14</span></span></b></div></div></div>
+        </div></div></div>
+        <div class="idea">💡 <b>Красивый факт:</b> комплексные корни уравнения с действительными коэффициентами всегда образуют <b>сопряжённую пару</b> a ± bi — на плоскости они зеркальны относительно оси Re. Проверять корни удобно по теореме Виета: сумма = −b/a, произведение = c/a.</div>
+        <div class="tryrow">
+          <a class="chipbtn" href="#quad">Решить своё уравнение →</a>
+          <a class="chipbtn" href="#practice">Тренажёр: уравнения →</a>
+        </div>
+      </article>
+
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= ПЛОСКОСТЬ ================= -->
+<section class="sec" id="plane" style="--acc:var(--cyan)">
+  <div class="wrap">
+    <div class="sechead rv"><div class="kicker">02 · Живая плоскость</div><h2>Потрогайте комплексное число руками</h2>
+    <p class="lead">Тяните точку по плоскости и наблюдайте, как меняются все характеристики числа. Включите сопряжённое — увидите зеркало. Нажмите «× i» — вектор повернётся на 90°: вот почему i⁴ = 1.</p></div>
+    <div class="planeGrid">
+      <div class="rv">
+        <div class="plane-box"><canvas id="xpCanvas" tabindex="0" aria-label="Интерактивная комплексная плоскость: перетаскивайте точку z"></canvas></div>
+        <div class="hintline">Тяните точку мышью или пальцем · колесо — масштаб · стрелки на клавиатуре — шаг 0,1 (с Shift — 1)</div>
+        <div class="presetrow" id="xPresets" style="margin-top:12px"></div>
+      </div>
+      <div class="panel card rv">
+        <div class="ctlrow"><div class="lab"><span><span class="cre">a</span> — действительная часть</span><span class="val" id="xaV">2</span></div>
+          <input type="range" id="xa" min="-5" max="5" step="0.1" value="2" aria-label="Действительная часть a"></div>
+        <div class="ctlrow"><div class="lab"><span><span class="cim">b</span> — мнимая часть</span><span class="val" id="xbV">3</span></div>
+          <input type="range" id="xb" min="-5" max="5" step="0.1" value="3" aria-label="Мнимая часть b"></div>
+        <div class="ctlrow"><div class="lab"><span>Масштаб</span><span class="val" id="xzV">44</span></div>
+          <input type="range" id="xz" min="24" max="90" step="1" value="44" aria-label="Масштаб"></div>
+        <div class="tglgrid">
+          <label class="tgl" style="--tc:var(--mag)"><input type="checkbox" id="tConj" checked><span class="track"><span class="knob"></span></span><span>Сопряжённое z̄</span></label>
+          <label class="tgl" style="--tc:var(--violet)"><input type="checkbox" id="tOpp"><span class="track"><span class="knob"></span></span><span>Противоположное −z</span></label>
+          <label class="tgl" style="--tc:var(--blue)"><input type="checkbox" id="tGrid" checked><span class="track"><span class="knob"></span></span><span>Сетка</span></label>
+          <label class="tgl" style="--tc:var(--amber)"><input type="checkbox" id="tArc" checked><span class="track"><span class="knob"></span></span><span>Аргумент (угол)</span></label>
+          <label class="tgl" style="--tc:var(--cyan)"><input type="checkbox" id="tTrail" checked><span class="track"><span class="knob"></span></span><span>След движения</span></label>
+          <div class="ctlrow" style="gap:4px"><span class="lab" style="font-size:12px">Показывать как</span>
+            <select class="sel" id="xMode" aria-label="Вектор или точка"><option value="vector">Вектор</option><option value="point">Точка</option></select></div>
+        </div>
+        <div class="btnrow">
+          <button class="btn primary sm" id="xRot" type="button" title="Умножить z на i (поворот на 90°)">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 3v5h-5"/></svg>× i (поворот)</button>
+          <button class="btn ghost sm" id="xRand" type="button">🎲 Случайно</button>
+          <button class="btn ghost sm" id="xReset" type="button">Сброс</button>
+          <button class="btn ghost sm" id="xPng" type="button" title="Скачать картинку плоскости">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 3v12M7 10l5 5 5-5M4 21h16"/></svg>PNG</button>
+        </div>
+        <div class="rotbadge" id="rotBadge"></div>
+        <div class="readout">
+          <div class="zbig m" id="xZbig"></div>
+          <div class="rgrid" id="xRead"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= КАЛЬКУЛЯТОР ================= -->
+<section class="sec" id="calc" style="--acc:var(--mag)">
+  <div class="wrap">
+    <div class="sechead rv"><div class="kicker">03 · Калькулятор с разбором</div><h2>Не просто ответ, а решение по шагам</h2>
+    <p class="lead">Введите два числа (можно с десятичной запятой), выберите действие — и получите тот же разбор, что в учебнике, плюс картинку на плоскости. Меняйте числа: шаги пересчитываются мгновенно.</p></div>
+    <div class="calcgrid">
+      <div class="calcmain card rv">
+        <div class="zrow">
+          <div class="zi"><span class="zlab cre">z₁ =</span><input class="ia" id="c1a" inputmode="decimal" value="2" aria-label="z1 действительная часть"><span class="plus">+</span><input class="ib" id="c1b" inputmode="decimal" value="3" aria-label="z1 мнимая часть"><span class="iunit">i</span></div>
+          <div class="zi" id="z2group"><span class="zlab cim">z₂ =</span><input class="ia" id="c2a" inputmode="decimal" value="5" aria-label="z2 действительная часть"><span class="plus">+</span><input class="ib" id="c2b" inputmode="decimal" value="-7" aria-label="z2 мнимая часть"><span class="iunit">i</span></div>
+        </div>
+        <div class="oprow">
+          <button class="cop" type="button" data-op="add" title="Сложение">+</button>
+          <button class="cop" type="button" data-op="sub" title="Вычитание">−</button>
+          <button class="cop active" type="button" data-op="mul" title="Умножение">×</button>
+          <button class="cop" type="button" data-op="div" title="Деление">÷</button>
+          <button class="cop" type="button" data-op="pow" title="Степень z1" style="width:auto;padding:0 13px">z₁ⁿ</button>
+          <span class="stp" id="powNwrap" style="display:none"><button type="button" id="powMinus">−</button><input id="powN" inputmode="numeric" value="3" aria-label="Показатель степени"><button type="button" id="powPlus">+</button></span>
+        </div>
+        <div class="methrow" id="methWrap">
+          <button class="cmeth active" type="button" data-m="0" id="meth0">Раскрытие скобок</button>
+          <button class="cmeth" type="button" data-m="1" id="meth1">По формуле</button>
+        </div>
+        <div class="stepsbox" id="cSteps" aria-live="polite"></div>
+        <div class="resline"><span class="rlabel">Ответ</span><span class="m" id="cRes"></span></div>
+      </div>
+      <div class="miniwrap card rv">
+        <h4>На плоскости</h4>
+        <canvas class="miniplane" id="cCanvas" aria-label="Числа и результат на плоскости"></canvas>
+        <div class="legend" id="cLegend">
+          <span><i style="background:var(--blue)"></i>z₁</span>
+          <span><i style="background:var(--mag)"></i>z₂</span>
+          <span><i style="background:var(--green)"></i>результат</span>
+        </div>
+        <p style="font-size:13px;color:var(--mut);margin-top:12px">При сложении виден параллелограмм векторов, при вычитании — вектор из z₂ в z₁. Умножение поворачивает и растягивает: сравните углы.</p>
+      </div>
+    </div>
+
+    <div class="wheelcard card rv">
+      <div class="wheelbox">
+        <svg viewBox="0 0 220 220" role="img" aria-label="Колесо степеней i">
+          <circle cx="110" cy="110" r="70" fill="none" stroke="rgba(122,152,255,.3)" stroke-width="1.5" stroke-dasharray="4 5"/>
+          <g fill="#7f8cc4">
+            <path d="M0,-5 L9,0 L0,5 Z" transform="translate(159.5,60.5) rotate(-135)"/>
+            <path d="M0,-5 L9,0 L0,5 Z" transform="translate(60.5,60.5) rotate(-225)"/>
+            <path d="M0,-5 L9,0 L0,5 Z" transform="translate(60.5,159.5) rotate(-315)"/>
+            <path d="M0,-5 L9,0 L0,5 Z" transform="translate(159.5,159.5) rotate(-45)"/>
+          </g>
+          <g class="wnode" id="wn0"><circle cx="180" cy="110" r="22"/><text x="180" y="117" text-anchor="middle">1</text></g>
+          <g class="wnode" id="wn1"><circle cx="110" cy="40" r="22"/><text x="110" y="47" text-anchor="middle">i</text></g>
+          <g class="wnode" id="wn2"><circle cx="40" cy="110" r="22"/><text x="40" y="117" text-anchor="middle">−1</text></g>
+          <g class="wnode" id="wn3"><circle cx="110" cy="180" r="22"/><text x="110" y="187" text-anchor="middle">−i</text></g>
+          <text class="wcap" x="180" y="146" text-anchor="middle">ост. 0</text>
+          <text class="wcap" x="110" y="12" text-anchor="middle">ост. 1</text>
+          <text class="wcap" x="40" y="146" text-anchor="middle">ост. 2</text>
+          <text class="wcap" x="110" y="216" text-anchor="middle">ост. 3</text>
+        </svg>
+      </div>
+      <div>
+        <h3 style="font-size:19px;margin-bottom:8px">Степени мнимой единицы: колесо из четырёх остановок</h3>
+        <p style="color:var(--mut);font-size:14px;margin-bottom:14px">Каждое умножение на i — шаг против часовой стрелки. Через 4 шага возвращаемся в «1». Поэтому важен только <b style="color:var(--amber)">остаток от деления показателя на 4</b>.</p>
+        <div class="iwctl">
+          <span class="m">i<sup>&nbsp;n</sup>, &nbsp;n =</span>
+          <span class="stp"><button type="button" id="iwMinus">−</button><input id="iwN" inputmode="numeric" value="23" aria-label="Показатель n"><button type="button" id="iwPlus">+</button></span>
+          <button class="btn ghost sm" type="button" id="iwRand">🎲 Случайное n</button>
+        </div>
+        <div class="stepsbox" id="iwSteps" style="max-height:180px"></div>
+        <div class="iwres m" id="iwRes"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= УРАВНЕНИЯ ================= -->
+<section class="sec" id="quad" style="--acc:var(--amber)">
+  <div class="wrap">
+    <div class="sechead rv"><div class="kicker">04 · Квадратные уравнения</div><h2>Дискриминант меньше нуля? Не проблема</h2>
+    <p class="lead">Введите коэффициенты — решатель покажет дискриминант, извлечёт корень (даже из отрицательного числа), сократит дроби и нарисует корни на плоскости. Обратите внимание: комплексные корни всегда зеркальны относительно оси Re.</p></div>
+    <div class="quadgrid">
+      <div class="qmain card rv">
+        <div class="qrow">
+          <span class="stp"><button type="button" class="qstep" data-for="qa" data-d="-1">−</button><input id="qa" inputmode="numeric" value="1" aria-label="Коэффициент a"><button type="button" class="qstep" data-for="qa" data-d="1">+</button></span><span class="m">x² +</span>
+          <span class="stp"><button type="button" class="qstep" data-for="qb" data-d="-1">−</button><input id="qb" inputmode="numeric" value="-4" aria-label="Коэффициент b"><button type="button" class="qstep" data-for="qb" data-d="1">+</button></span><span class="m">x +</span>
+          <span class="stp"><button type="button" class="qstep" data-for="qc" data-d="-1">−</button><input id="qc" inputmode="numeric" value="5" aria-label="Коэффициент c"><button type="button" class="qstep" data-for="qc" data-d="1">+</button></span><span class="m">= 0</span>
+        </div>
+        <div class="presetrow" id="qPresets" style="margin-bottom:16px"></div>
+        <div class="dbadge neg" id="qD"></div>
+        <div class="stepsbox" id="qSteps" aria-live="polite"></div>
+        <div class="resline"><span class="rlabel">Корни</span><span class="m" id="qRes"></span></div>
+      </div>
+      <div class="miniwrap card rv">
+        <h4>Корни на плоскости</h4>
+        <canvas class="miniplane" id="qCanvas" style="height:300px" aria-label="Корни уравнения на плоскости"></canvas>
+        <div class="legend"><span><i style="background:var(--blue)"></i>x₁</span><span><i style="background:var(--mag)"></i>x₂</span></div>
+        <p style="font-size:13px;color:var(--mut);margin-top:12px" id="qNote">Комплексные корни — сопряжённая пара: одинаковая действительная часть, противоположные мнимые.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= ТРЕНАЖЁР ================= -->
+<section class="sec" id="practice" style="--acc:var(--green)">
+  <div class="wrap">
+    <div class="sechead rv"><div class="kicker">05 · Тренажёр</div><h2>Задачи заканчиваются? Нет. Вариантов — бесконечно</h2>
+    <p class="lead">Выберите тему и решайте: каждая задача генерируется заново, ответ проверяется мгновенно, а по кнопке «Решение» открывается полный разбор. Пять верных ответов в теме — и она помечается как освоенная. Прогресс сохраняется в этом браузере.</p></div>
+    <div class="pstats rv">
+      <div class="pstat card"><span class="pv" id="stSolved">0</span><span class="pl">решено</span></div>
+      <div class="pstat card"><span class="pv" id="stFirst">0</span><span class="pl">с первого раза</span></div>
+      <div class="pstat card"><span class="pv" id="stStreak">0</span><span class="pl">серия 🔥</span></div>
+      <div class="pstat card"><span class="pv" id="stAcc">—</span><span class="pl">точность</span></div>
+    </div>
+    <div class="overall rv">
+      <div class="ovlab"><span>Освоено тем (5 верных в каждой)</span><span id="ovTxt">0 / 8</span></div>
+      <div class="ovtrack"><div id="ovBar"></div></div>
+    </div>
+    <div class="topics rv" id="topics"></div>
+    <div class="taskcard card rv" id="taskCard">
+      <div class="thead">
+        <span class="ttitle" id="tTitle"></span>
+        <div class="ttools">
+          <label>Сложность
+            <select class="sel" id="diffSel" style="padding:5px 9px;font-size:13px">
+              <option value="0">лёгкая</option><option value="1" selected>средняя</option><option value="2">сложная</option>
+            </select></label>
+          <label><input type="checkbox" id="autoChk"> автопереход</label>
+          <button class="btn ghost sm" type="button" id="newTask" title="Другая задача">↻ Новая</button>
+        </div>
+      </div>
+      <div class="prompt" id="tPrompt"></div>
+      <div class="promptexpr m" id="tExpr"></div>
+      <div id="tPlaneWrap" style="display:none"><canvas class="miniplane" id="tCanvas" aria-label="Число задачи на плоскости"></canvas></div>
+      <div id="ansArea"></div>
+      <div class="feedback" id="feedback" role="status" aria-live="polite"></div>
+      <div class="hintbox" id="hintBox"></div>
+      <div class="solbox" id="solBox"></div>
+      <div class="taskbtns">
+        <button class="btn ghost" type="button" id="btnHint">💡 Подсказка</button>
+        <button class="btn primary" type="button" id="btnCheck">Проверить</button>
+        <button class="btn ghost" type="button" id="btnSol">Решение</button>
+        <button class="btn" type="button" id="btnNext" style="display:none">Далее →</button>
+      </div>
+    </div>
+    <div class="practicefoot">
+      <small>Ответы вводите целыми числами или дробями через запятую. Enter — проверить.</small>
+      <button class="btn ghost sm" type="button" id="resetProg">Сбросить прогресс</button>
+    </div>
+  </div>
+</section>
+
+<!-- ================= РАЗДАТКА ================= -->
+<section class="sec" id="handout" style="--acc:var(--violet)">
+  <div class="wrap">
+    <div class="sechead rv"><div class="kicker">06 · Раздаточный материал</div><h2>Шпаргалка и рабочие листы — на печать</h2>
+    <p class="lead">Два готовых документа: краткая шпаргалка со всеми правилами и рабочий лист из 12 задач. Каждый номер варианта — свой набор задач, ответы можно спрятать. Кнопки печати открывают системный диалог (можно сохранить в PDF). Сам файл автономный: отправьте его ученикам — он откроется двойным кликом без интернета.</p></div>
+
+    <div class="hcontrols no-print rv">
+      <button class="btn primary sm" type="button" id="printSheet">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V3h12v6"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="7"/></svg>Печать шпаргалки</button>
+      <button class="btn primary sm" type="button" id="printWork">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V3h12v6"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="7"/></svg>Печать рабочего листа</button>
+      <span class="varlab">Вариант №</span>
+      <span class="stp"><button type="button" id="varMinus">−</button><input id="varN" inputmode="numeric" value="1" aria-label="Номер варианта"><button type="button" id="varPlus">+</button></span>
+      <button class="btn ghost sm" type="button" id="varDice">🎲 Новый вариант</button>
+      <label class="ansToggle tgl" style="--tc:var(--green)"><input type="checkbox" id="ansToggle" checked><span class="track"><span class="knob"></span></span><span>Печатать ответы</span></label>
+    </div>
+
+    <!-- Шпаргалка -->
+    <div class="paper sheet-doc rv" id="sheetDoc">
+      <div class="paperhead"><span class="pm">ℂ</span><h3>Комплексные числа — шпаргалка</h3><span class="ps">Раздел 2 · все правила кратко</span></div>
+      <div class="sheet-grid">
+        <div class="sblock"><h4>Что такое z</h4>
+          <p><span class="m">i² = −1</span> — мнимая единица. <span class="m">z = a + bi</span> — одно число, заданное парой.</p>
+          <p><span class="m cre">a = Re z</span> — действительная часть; <span class="m cim">b = Im z</span> — мнимая часть (коэффициент при i, без i).</p>
+          <p>Равенство: <span class="m">a₁ = a₂</span> и <span class="m">b₁ = b₂</span>. Сопряжённое: <span class="m">z̄ = a − bi</span>. Противоположное: <span class="m">−z = −a − bi</span>.</p>
+        </div>
+        <div class="sblock"><h4>Действия</h4>
+          <div class="srow"><span>Сумма / разность</span><span class="m">(a₁±a₂) + (b₁±b₂)i</span></div>
+          <div class="srow"><span>Произведение</span><span class="m">(a₁a₂−b₁b₂) + (a₁b₂+a₂b₁)i</span></div>
+          <div class="srow"><span>Сопряжённые</span><span class="m">(a+bi)(a−bi) = a²+b²</span></div>
+          <div class="srow"><span>Деление</span><span class="m">умножь верх и низ на z̄₂</span></div>
+          <p style="margin-top:6px">Пример: <span class="m">(2+3i)(5−7i) = 10−14i+15i+21 = 31+i</span></p>
+        </div>
+        <div class="sblock"><h4>Степени i — период 4</h4>
+          <div class="srow"><span class="m">i¹ = i</span><span class="m">i² = −1</span><span class="m">i³ = −i</span><span class="m">i⁴ = 1</span></div>
+          <p style="margin-top:7px">Правило: <b>показатель ÷ 4 → взять остаток r</b>, тогда <span class="m">iⁿ = iʳ</span>.</p>
+          <p>Пример: <span class="m">i²³ = i⁴·⁵⁺³ = i³ = −i</span>. Степень числа: раскрывай скобки, <span class="m">i² → −1</span>.</p>
+        </div>
+        <div class="sblock"><h4>Плоскость, модуль, аргумент</h4>
+          <p><span class="m">z = a+bi</span> ↔ точка <span class="m">M(a; b)</span> ↔ вектор из начала координат. Ось X — Re, ось Y — Im.</p>
+          <div class="srow"><span>Модуль</span><span class="m">|z| = √(a²+b²)</span></div>
+          <div class="srow"><span>Аргумент</span><span class="m">tg φ = b/a; Arg z = φ+2πk</span></div>
+          <p style="margin-top:6px">Против часовой стрелки — «+». Следи за четвертью точки! Умножение на i — поворот на 90°.</p>
+        </div>
+        <div class="sblock"><h4>Квадратные уравнения</h4>
+          <p><span class="m">ax²+bx+c=0</span>, <span class="m">D = b²−4ac</span>.</p>
+          <div class="srow"><span class="m" style="color:var(--green)">D &gt; 0</span><span>два действительных корня</span></div>
+          <div class="srow"><span class="m" style="color:var(--amber)">D = 0</span><span>один корень −b/2a</span></div>
+          <div class="srow"><span class="m" style="color:var(--mag)">D &lt; 0</span><span class="m">√D = i√|D| → пара a±bi</span></div>
+          <p style="margin-top:6px">Пример: <span class="m">x²−4x+13=0</span>: D=−36, <span class="m">x = (4±6i)/2 = 2±3i</span>.</p>
+        </div>
+        <div class="sblock"><h4>Частые ошибки — проверь себя</h4>
+          <ul>
+            <li><span class="m">i² = −1</span>, а не +1; <span class="m">(2i)² = −4</span>.</li>
+            <li><span class="m">Im(2−3i) = −3</span> — без i и со знаком.</li>
+            <li>В записи <span class="m">3i+9</span>: Re = 9, Im = 3.</li>
+            <li>При делении — сопряжённое <b>знаменателю</b>.</li>
+            <li>Аргумент: учитывай четверть, не только arctg.</li>
+            <li>Комплексные корни идут парой <span class="m">a±bi</span>.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="paperfoot"><span>Комплексные числа · шпаргалка к разделу 2</span><span>Составлено по учебному тексту · для самостоятельной работы</span></div>
+    </div>
+
+    <!-- Рабочий лист -->
+    <div class="paper worksheet-doc rv" id="workDoc">
+      <div class="paperhead"><span class="pm">ℂ</span><h3>Рабочий лист: комплексные числа</h3><span class="ps" id="varLabel">Вариант № 1</span></div>
+      <p style="font-size:13px;color:#5a6180;margin-bottom:8px">Фамилия, имя: ______________________________ &nbsp;&nbsp; Дата: ____________ &nbsp;&nbsp; Показывайте ход решения рядом с задачей.</p>
+      <ol class="wtasks" id="workTasks"></ol>
+      <div class="answers" id="workAnswers">
+        <h4>Ответы (<span id="varLabel2">вариант 1</span>) — для проверки</h4>
+        <ol id="workAnsList"></ol>
+      </div>
+      <div class="paperfoot"><span>12 задач · темы 2.1–2.5</span><span>Каждый номер варианта — уникальные задачи</span></div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap foot">
+    <span><b style="color:var(--mut)">ℂ Комплексные числа</b> · интерактивный учебник, тренажёр и раздатка</span>
+    <span class="m">z = a + bi, &nbsp; i² = −1, &nbsp; |z| = √(a²+b²)</span>
+    <span>Работает офлайн · все вычисления — в вашем браузере · <a href="#top">наверх ↑</a></span>
+  </div>
+</footer>
+
+<canvas id="fx" aria-hidden="true"></canvas>
+<div id="toast" role="status"></div>
+
+<script>
+(function(){'use strict';
+/* ============ утилиты ============ */
+const $=s=>document.querySelector(s), $$=s=>Array.from(document.querySelectorAll(s));
+const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+const C={blue:'#5b8cff',cyan:'#3fd2ff',mag:'#ff4fa3',amber:'#ffb224',green:'#3ddc84',red:'#ff5c6c',violet:'#a78bfa'};
+const nf=n=>String(n).replace(/-/g,'−');
+function fmtNum(v,d){d=(d==null?2:d);if(!isFinite(v))return'∞';let r=Math.round(v*Math.pow(10,d))/Math.pow(10,d);if(Object.is(r,-0))r=0;
+  let s=r.toFixed(d);if(s.indexOf('.')>=0)s=s.replace(/0+$/,'').replace(/\.$/,'');if(s==='-0')s='0';return s.replace(/-/g,'−').replace('.',',');}
+function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+const Ri=(rnd,a,b)=>a+Math.floor(rnd()*(b-a+1));
+const pick=(rnd,arr)=>arr[Math.floor(rnd()*arr.length)];
+function shuffle(rnd,arr){const a=arr.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));const t=a[i];a[i]=a[j];a[j]=t;}return a;}
+function loadLS(k,def){try{const v=localStorage.getItem(k);return v==null?def:JSON.parse(v);}catch(e){return def;}}
+function saveLS(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
+
+/* ============ точная арифметика ============ */
+function gcd(a,b){a=Math.abs(a);b=Math.abs(b);while(b){const t=a%b;a=b;b=t;}return a||1;}
+function Fr(n,d){if(d==null)d=1;if(d===0)throw new Error('div0');if(d<0){n=-n;d=-d;}const g=gcd(n,d);this.n=n/g;this.d=d/g;}
+Fr.prototype.add=function(o){return new Fr(this.n*o.d+o.n*this.d,this.d*o.d);};
+Fr.prototype.sub=function(o){return new Fr(this.n*o.d-o.n*this.d,this.d*o.d);};
+Fr.prototype.mul=function(o){return new Fr(this.n*o.n,this.d*o.d);};
+Fr.prototype.neg=function(){return new Fr(-this.n,this.d);};
+Fr.prototype.isZero=function(){return this.n===0;};
+Fr.prototype.val=function(){return this.n/this.d;};
+const absFr=f=>new Fr(Math.abs(f.n),f.d);
+const toFr=v=>new Fr(Math.round(v*10000),10000);
+const F=(n,d)=>new Fr(n,d==null?1:d);
+function readNum(el){const s=(el.value||'').trim().replace(',','.');if(s===''||s==='-'||s==='+')return NaN;const v=Number(s);return isFinite(v)?v:NaN;}
+function cAdd(z,w){return{a:z.a.add(w.a),b:z.b.add(w.b)};}
+function cNeg(z){return{a:z.a.neg(),b:z.b.neg()};}
+function cSub(z,w){return cAdd(z,cNeg(w));}
+function cMul(z,w){return{a:z.a.mul(w.a).sub(z.b.mul(w.b)),b:z.a.mul(w.b).add(z.b.mul(w.a))};}
+function cConj(z){return{a:z.a,b:z.b.neg()};}
+function cDiv(z,w){const N=w.a.mul(w.a).add(w.b.mul(w.b));const num=cMul(z,cConj(w));
+  return{a:new Fr(num.a.n,num.a.d*N.n).mul(new Fr(N.d,1)),b:new Fr(num.b.n,num.b.d*N.n).mul(new Fr(N.d,1))};}
+/* аккуратное деление дроби на дробь */
+function fDiv(f,g){return new Fr(f.n*g.d,f.d*g.n);}
+function cDiv2(z,w){const N=w.a.mul(w.a).add(w.b.mul(w.b));const num=cMul(z,cConj(w));return{a:fDiv(num.a,N),b:fDiv(num.b,N)};}
+function cPow(z,n){let cur=z;for(let k=2;k<=n;k++)cur=cMul(cur,z);return cur;}
+
+/* ============ HTML-математика ============ */
+function frHTML(f,abs){const n=abs?Math.abs(f.n):f.n;const sign=n<0?'−':'';const an=Math.abs(n);
+  if(f.d===1)return sign+an;
+  return sign+'<span class="frac"><span class="num">'+an+'</span><span class="den">'+f.d+'</span></span>';}
+const frPar=f=>f.n<0?'('+frHTML(f)+')':frHTML(f);
+function cxHTML(z){const a=z.a,b=z.b,az=a.isZero(),bz=b.isZero();
+  if(az&&bz)return'0';
+  const imMag=new Fr(Math.abs(b.n),b.d);
+  const imStr=((imMag.n===1&&imMag.d===1)?'':frHTML(imMag))+'i';
+  if(bz)return frHTML(a);
+  if(az)return(b.n<0?'−':'')+imStr;
+  return frHTML(a)+(b.n<0?' − ':' + ')+imStr;}
+const cxP=z=>'('+cxHTML(z)+')';
+function fracHTML(num,den){return'<span class="frac"><span class="num">'+num+'</span><span class="den">'+den+'</span></span>';}
+const sqrtHTML=k=>'<span class="sqrt">√<span class="rad">'+k+'</span></span>';
+function simpSqrt(n){let s=1,k=n;for(let f=2;f*f<=k;f++){while(k%(f*f)===0){k/=f*f;s*=f;}}return{s:s,k:k};}
+function radHTML(s,k){if(k===1)return String(s);return(s>1?s:'')+sqrtHTML(k);}
+const coefStr=f=>(f.n===1&&f.d===1)?'':frHTML(f);
+function stepsHTML(items){return'<div class="steps">'+items.map((it,i)=>'<div class="step"><span class="sn">'+(i+1)+'</span><div>'+
+  (it.t?'<div class="st">'+it.t+'</div>':'')+(it.m?'<div class="sm m">'+it.m+'</div>':'')+'</div></div>').join('')+'</div>';}
+const sterm=(v,suf)=>(v.n<0?'− ':'+ ')+frHTML(v,true)+suf;
+
+/* ============ построители разборов ============ */
+function addSteps(z1,z2,sign){const res=sign==='+'?cAdd(z1,z2):cSub(z1,z2);
+  return[{m:cxP(z1)+' '+sign+' '+cxP(z2)},
+    {t:sign==='+'?'Складываем действительные части и мнимые части отдельно:':'Вычитаем действительные и мнимые части отдельно (осторожно со знаками):',
+     m:'('+frHTML(z1.a)+' '+sign+' '+frPar(z2.a)+') + ('+frHTML(z1.b)+' '+sign+' '+frPar(z2.b)+')i'},
+    {m:'= '+cxHTML(res)}];}
+function mulFoil(z1,z2){const a=z1.a,b=z1.b,c=z2.a,d=z2.b;
+  const t1=a.mul(c),t2=a.mul(d),t3=b.mul(c),t4=b.mul(d),res=cMul(z1,z2);
+  return[{m:cxP(z1)+cxP(z2)},
+    {t:'Перемножаем каждое слагаемое на каждое, как обычные скобки:',
+     m:'= '+frHTML(t1)+' '+sterm(t2,'i')+' '+sterm(t3,'i')+' '+sterm(t4,'i<sup>2</sup>')},
+    {t:'Заменяем i² на −1:',
+     m:'= '+frHTML(t1)+' '+sterm(t2,'i')+' '+sterm(t3,'i')+' '+sterm(t4.neg(),'')},
+    {t:'Собираем действительную и мнимую части:',
+     m:'= ('+frHTML(t1)+' '+(t4.n<0?'+':'−')+' '+frHTML(t4,true)+') + ('+frHTML(t2)+' '+(t3.n<0?'−':'+')+' '+frHTML(t3,true)+')i'},
+    {m:'= '+cxHTML(res)}];}
+function mulFormula(z1,z2){const a=z1.a,b=z1.b,c=z2.a,d=z2.b,res=cMul(z1,z2);
+  const t1=a.mul(c),t4=b.mul(d),t2=a.mul(d),t3=b.mul(c);
+  return[{m:cxP(z1)+cxP(z2)},
+    {t:'Формула: (a₁+b₁i)(a₂+b₂i) = (a₁a₂ − b₁b₂) + (a₁b₂ + a₂b₁)i'},
+    {m:'= ('+frHTML(a)+'·'+frPar(c)+' − '+frPar(b)+'·'+frPar(d)+') + ('+frHTML(a)+'·'+frPar(d)+' + '+frPar(c)+'·'+frHTML(b)+')i'},
+    {m:'= ('+frHTML(t1)+' '+(t4.n<0?'+':'−')+' '+frHTML(t4,true)+') + ('+frHTML(t2)+' '+(t3.n<0?'−':'+')+' '+frHTML(t3,true)+')i'},
+    {m:'= '+cxHTML(res)}];}
+function divConj(z1,z2){const conj=cConj(z2),N=z2.a.mul(z2.a).add(z2.b.mul(z2.b));
+  const num=cMul(z1,conj),res=cDiv2(z1,z2);
+  let fin='';
+  if(!num.a.isZero()||num.b.isZero())fin+=fracHTML(frHTML(num.a),frHTML(N));
+  if(!num.b.isZero())fin+=(num.a.isZero()?(num.b.n<0?'−':''):(num.b.n<0?' − ':' + '))+fracHTML(frHTML(num.b,true),frHTML(N))+'i';
+  if(fin==='')fin='0';
+  return[{m:fracHTML(cxHTML(z1),cxHTML(z2))},
+    {t:'Умножаем числитель и знаменатель на число, сопряжённое знаменателю: '+cxP(conj),
+     m:fracHTML(cxHTML(z1),cxHTML(z2))+' · '+fracHTML(cxP(conj),cxP(conj))},
+    {t:'Знаменатель становится действительным (свойство сопряжённых):',
+     m:cxP(z2)+cxP(conj)+' = '+frPar(z2.a)+'<sup>2</sup> + '+frPar(z2.b)+'<sup>2</sup> = '+frHTML(N)},
+    {t:'Раскрываем скобки в числителе (i² = −1):',
+     m:cxP(z1)+cxP(conj)+' = '+cxHTML(num)},
+    {t:'Делим каждую часть на знаменатель и сокращаем:',
+     m:'= '+fin+' = '+cxHTML(res)}];}
+function divFormula(z1,z2){const a=z1.a,b=z1.b,c=z2.a,d=z2.b;
+  const N=c.mul(c).add(d.mul(d)),reN=a.mul(c).add(b.mul(d)),imN=c.mul(b).sub(a.mul(d)),res=cDiv2(z1,z2);
+  return[{m:fracHTML(cxHTML(z1),cxHTML(z2))},
+    {t:'Формула: действительная часть = (a₁a₂ + b₁b₂)/(a₂² + b₂²), мнимая = (a₂b₁ − a₁b₂)/(a₂² + b₂²)'},
+    {m:'Re = '+fracHTML(frHTML(a)+'·'+frPar(c)+' + '+frPar(b)+'·'+frPar(d),frPar(c)+'<sup>2</sup> + '+frPar(d)+'<sup>2</sup>')+' = '+fracHTML(frHTML(reN),frHTML(N))+' = '+frHTML(res.a)},
+    {m:'Im = '+fracHTML(frPar(c)+'·'+frHTML(b)+' − '+frHTML(a)+'·'+frPar(d),frPar(c)+'<sup>2</sup> + '+frPar(d)+'<sup>2</sup>')+' = '+fracHTML(frHTML(imN),frHTML(N))+' = '+frHTML(res.b)},
+    {m:'= '+cxHTML(res)}];}
+function powSteps(z,n){const out=[{t:'Умножаем последовательно, на каждом шаге заменяя i² на −1:',m:'z<sup>1</sup> = '+cxHTML(z)}];
+  let cur=z;for(let k=2;k<=n;k++){const nx=cMul(cur,z);
+    out.push({m:'z<sup>'+k+'</sup> = '+cxP(cur)+cxP(z)+' = '+cxHTML(nx)});cur=nx;}
+  return out;}
+const IP=['1','i','−1','−i'];
+function iPowSteps(n){const q=Math.floor(n/4),r=n%4;
+  return[{t:'Делим показатель на 4 с остатком:',m:n+' = 4·'+q+' + '+r},
+    {t:'Полные четвёрки дают единицу (i⁴ = 1):',
+     m:'i<sup>'+n+'</sup> = (i<sup>4</sup>)<sup>'+q+'</sup> · i<sup>'+r+'</sup> = 1 · '+IP[r]+' = '+IP[r]}];}
+
+/* ============ квадратные уравнения ============ */
+function quadSolve(a,b,c){
+  const steps=[],D=b*b-4*a*c,twoA=2*a;
+  steps.push({t:'Считаем дискриминант:',m:'D = b<sup>2</sup> − 4ac = ('+nf(b)+')<sup>2</sup> − 4·('+nf(a)+')·('+nf(c)+') = '+nf(D)});
+  let roots=[],resHTML='';
+  if(D>0){const sq=simpSqrt(D);
+    steps.push({t:'D > 0 — два действительных корня.',m:'√D = '+radHTML(sq.s,sq.k)+(sq.k>1?' ≈ '+fmtNum(Math.sqrt(D)):'')});
+    if(sq.k===1){const x1=F(-b+sq.s,twoA),x2=F(-b-sq.s,twoA);
+      steps.push({m:'x = '+fracHTML(nf(-b)+' ± '+sq.s,nf(twoA))});
+      steps.push({t:'Сокращаем:',m:'x₁ = '+frHTML(x1)+', &nbsp; x₂ = '+frHTML(x2)});
+      resHTML='x₁ = '+frHTML(x1)+', &nbsp;x₂ = '+frHTML(x2);
+      roots=[{re:x1.val(),im:0},{re:x2.val(),im:0}];
+    }else{const re=F(-b,twoA),co=absFr(F(sq.s,twoA));
+      steps.push({m:'x = '+fracHTML(nf(-b)+' ± '+radHTML(sq.s,sq.k),nf(twoA))});
+      const pm=(re.isZero()?'':frHTML(re)+' ')+'± '+coefStr(co)+sqrtHTML(sq.k);
+      steps.push({t:'Выделяем части и сокращаем:',m:'x = '+pm});
+      resHTML='x = '+pm;roots=[{re:re.val()+Math.sqrt(D)/twoA,im:0},{re:re.val()-Math.sqrt(D)/twoA,im:0}];}
+  }else if(D===0){const x=F(-b,twoA);
+    steps.push({t:'D = 0 — один корень (кратности 2):',m:'x = '+fracHTML(nf(-b),nf(twoA))+' = '+frHTML(x)});
+    resHTML='x = '+frHTML(x);roots=[{re:x.val(),im:0}];
+  }else{const sq=simpSqrt(-D);
+    const radI=(sq.s===1&&sq.k===1)?'i':radHTML(sq.s,sq.k)+'i';
+    steps.push({t:'D < 0 — действительных корней нет, но в комплексных числах корней два!',
+      m:'√D = √('+nf(D)+') = i·√'+(-D)+' = '+radI});
+    steps.push({m:'x = '+fracHTML(nf(-b)+' ± '+radI,nf(twoA))});
+    const re=F(-b,twoA);let imStr;
+    if(sq.k===1){imStr=coefStr(absFr(F(sq.s,twoA)))+'i';}
+    else{imStr=coefStr(absFr(F(sq.s,twoA)))+sqrtHTML(sq.k)+'i';}
+    const pm=(re.isZero()?'':frHTML(re)+' ')+'± '+imStr;
+    steps.push({t:'Делим и сокращаем — получилась сопряжённая пара:',m:'x = '+pm});
+    resHTML='x = '+pm;
+    const imV=Math.sqrt(-D)/Math.abs(twoA);roots=[{re:re.val(),im:imV},{re:re.val(),im:-imV}];}
+  steps.push({t:'Проверка по теореме Виета:',
+    m:'x₁ + x₂ = '+frHTML(F(-b,a))+' = −b/a ✓'});
+  steps.push({m:'x₁ · x₂ = '+frHTML(F(c,a))+' = c/a ✓'});
+  return{D:D,steps:steps,roots:roots,resHTML:resHTML};
+}
+
+/* ============ отрисовка плоскости ============ */
+function pline(g,x1,y1,x2,y2){g.beginPath();g.moveTo(x1,y1);g.lineTo(x2,y2);g.stroke();}
+function pcirc(g,x,y,r){g.beginPath();g.arc(x,y,r,0,Math.PI*2);g.fill();}
+function arrowHead(g,x,y,ang,color,size){size=size||8;g.save();g.translate(x,y);g.rotate(ang);
+  g.fillStyle=color||'rgba(190,205,255,.8)';g.beginPath();g.moveTo(0,0);g.lineTo(-size,-size*.5);g.lineTo(-size,size*.5);g.closePath();g.fill();g.restore();}
+function paintPlane(g,W,H,st){
+  g.clearRect(0,0,W,H);
+  const s=st.scale,cx=W/2,cy=H/2,X=a=>cx+a*s,Y=b=>cy-b*s;
+  const unit=Math.max(1,Math.ceil(18/s));
+  const nx=Math.floor(Math.ceil(cx/s)/unit)*unit,ny=Math.floor(Math.ceil(cy/s)/unit)*unit;
+  if(st.grid){g.strokeStyle='rgba(122,152,255,.10)';g.lineWidth=1;g.beginPath();
+    for(let i=-nx;i<=nx;i+=unit){if(i===0)continue;const x=X(i);g.moveTo(x,0);g.lineTo(x,H);}
+    for(let j=-ny;j<=ny;j+=unit){if(j===0)continue;const y=Y(j);g.moveTo(0,y);g.lineTo(W,y);}
+    g.stroke();}
+  g.strokeStyle='rgba(190,205,255,.55)';g.lineWidth=1.4;
+  pline(g,0,cy,W-6,cy);pline(g,cx,H-2,cx,6);
+  arrowHead(g,W-4,cy,0);arrowHead(g,cx,4,-Math.PI/2);
+  g.fillStyle='rgba(200,212,255,.85)';g.font='600 13px "Segoe UI",sans-serif';
+  g.fillText('Re',W-28,cy-9);g.fillText('Im',cx+9,17);
+  g.font='10.5px "Segoe UI",sans-serif';g.fillStyle='rgba(150,163,214,.8)';g.textAlign='center';
+  for(let i=-nx;i<=nx;i+=unit){if(i===0)continue;g.fillText(nf(i),X(i),cy+15);}
+  g.textAlign='right';
+  for(let j=-ny;j<=ny;j+=unit){if(j===0)continue;g.fillText(nf(j),cx-6,Y(j)+4);}
+  g.fillText('0',cx-6,cy+15);g.textAlign='left';
+  if(st.trail)for(const t of st.trail){g.globalAlpha=Math.max(0,t.al)*.5;g.fillStyle=C.cyan;pcirc(g,X(t.re),Y(t.im),3);}
+  g.globalAlpha=1;
+  if(st.links)for(const L of st.links){g.strokeStyle=L.color;g.lineWidth=1.4;g.setLineDash(L.dash||[5,5]);
+    pline(g,X(L.a1),Y(L.b1),X(L.a2),Y(L.b2));g.setLineDash([]);}
+  if(st.guides){const re=st.guides.re,im=st.guides.im;
+    g.setLineDash([4,4]);g.lineWidth=1.2;
+    g.strokeStyle='rgba(91,140,255,.6)';pline(g,X(re),Y(im),X(re),cy);
+    g.strokeStyle='rgba(255,79,163,.6)';pline(g,X(re),Y(im),cx,Y(im));g.setLineDash([]);
+    g.font='700 12px "Segoe UI",sans-serif';
+    g.fillStyle=C.blue;g.textAlign='center';g.fillText(fmtNum(re),X(re),cy+(im>=0?16:-8));
+    g.fillStyle=C.mag;g.textAlign=re>=0?'right':'left';g.fillText(fmtNum(im),cx+(re>=0?-7:7),Y(im)+4);g.textAlign='left';}
+  if(st.arc){const a=st.arc,rr=Math.max(14,a.r*s);
+    g.strokeStyle=C.amber;g.lineWidth=2;g.beginPath();g.arc(cx,cy,rr,0,-a.to,a.to>0);g.stroke();
+    const mid=a.to/2,lx=cx+Math.cos(mid)*(rr+17),ly=cy-Math.sin(mid)*(rr+17);
+    g.fillStyle=C.amber;g.font='700 12px "Segoe UI",sans-serif';g.textAlign='center';g.fillText(a.label,lx,ly+4);g.textAlign='left';}
+  for(const e of st.entries){const x=X(e.re),y=Y(e.im);
+    if(e.mode==='vector'&&(e.re!==0||e.im!==0)){
+      g.strokeStyle=e.color;g.lineWidth=e.w||2.4;g.setLineDash(e.dash||[]);pline(g,cx,cy,x,y);g.setLineDash([]);
+      const len=Math.hypot(x-cx,y-cy);
+      if(!e.dash&&len>26){const ux=(x-cx)/len,uy=(y-cy)/len;
+        arrowHead(g,x-ux*11,y-uy*11,Math.atan2(y-cy,x-cx),e.color);}}
+    if(e.glow){const gr=g.createRadialGradient(x,y,0,x,y,17);gr.addColorStop(0,e.color+'55');gr.addColorStop(1,e.color+'00');
+      g.fillStyle=gr;pcirc(g,x,y,17);}
+    g.fillStyle=e.color;pcirc(g,x,y,5.5);g.fillStyle='#fff';pcirc(g,x,y,2);
+    g.font='700 13px "Segoe UI",sans-serif';g.fillStyle=e.color;
+    const lp=e.lp||[10,-10];let lx=x+lp[0],ly=y+lp[1];
+    const tw=g.measureText(e.label).width;
+    if(lx+tw>W-6)lx=x-tw-10;if(lx<4)lx=4;if(ly<14)ly=y+20;if(ly>H-5)ly=y-10;
+    g.fillText(e.label,lx,ly);}
+  if(st.mod){const mx=X(st.mod.re/2),my=Y(st.mod.im/2);
+    g.fillStyle='#cfe0ff';g.font='600 12px "Segoe UI",sans-serif';g.fillText(st.mod.text,mx+9,my-9);}
+}
+function miniPlane(canvas){const g=canvas.getContext('2d');let entries=[],links=[];
+  function draw(){const W=canvas.clientWidth,H=canvas.clientHeight;if(!W||!H)return;
+    const dpr=Math.min(window.devicePixelRatio||1,2);
+    if(canvas.width!==Math.round(W*dpr)||canvas.height!==Math.round(H*dpr)){canvas.width=Math.round(W*dpr);canvas.height=Math.round(H*dpr);}
+    g.setTransform(dpr,0,0,dpr,0,0);
+    let m=1;for(const e of entries)m=Math.max(m,Math.abs(e.re),Math.abs(e.im));
+    const scale=Math.min(64,(Math.min(W,H)/2-28)/m);
+    paintPlane(g,W,H,{scale:scale,grid:true,entries:entries,links:links});}
+  if('ResizeObserver' in window)new ResizeObserver(draw).observe(canvas);else window.addEventListener('resize',draw);
+  return{set:function(es,ls){entries=es||[];links=ls||[];draw();},draw:draw};}
+
+/* ============ звук ============ */
+const SND={ctx:null,muted:loadLS('cx_muted',false),
+  ensure:function(){if(!this.ctx){try{const AC=window.AudioContext||window.webkitAudioContext;if(AC)this.ctx=new AC();}catch(e){}}
+    if(this.ctx&&this.ctx.state==='suspended')this.ctx.resume();},
+  tone:function(f0,f1,dur,type,vol,when){if(!this.ctx)return;const t=this.ctx.currentTime+(when||0);
+    const o=this.ctx.createOscillator(),gn=this.ctx.createGain();
+    o.type=type;o.frequency.setValueAtTime(f0,t);if(f1!==f0)o.frequency.exponentialRampToValueAtTime(f1,t+dur);
+    gn.gain.setValueAtTime(0,t);gn.gain.linearRampToValueAtTime(vol,t+.012);gn.gain.exponentialRampToValueAtTime(.0001,t+dur);
+    o.connect(gn);gn.connect(this.ctx.destination);o.start(t);o.stop(t+dur+.02);},
+  play:function(k){if(this.muted)return;this.ensure();if(!this.ctx)return;
+    if(k==='tick')this.tone(880,880,.05,'sine',.045);
+    else if(k==='ok'){this.tone(659,659,.12,'triangle',.08);this.tone(988,988,.16,'triangle',.08,.1);}
+    else if(k==='bad')this.tone(170,120,.22,'sawtooth',.05);
+    else if(k==='turn')this.tone(320,660,.3,'sine',.05);
+    else if(k==='pop')this.tone(520,760,.07,'square',.035);}
+};
+document.addEventListener('pointerdown',function(){SND.ensure();},{once:true});
+const sndbtn=$('#sndbtn');
+function sndUI(){sndbtn.classList.toggle('muted',SND.muted);sndbtn.setAttribute('aria-pressed',String(!SND.muted));
+  sndbtn.title=SND.muted?'Звук выключен':'Звук включён';
+  $('#sndOn').style.display=SND.muted?'none':'';$('#sndOff').style.display=SND.muted?'':'none';}
+sndbtn.addEventListener('click',function(){SND.muted=!SND.muted;saveLS('cx_muted',SND.muted);sndUI();if(!SND.muted)SND.play('tick');});
+sndUI();
+
+/* ============ конфетти и тост ============ */
+const fx=$('#fx'),fg=fx.getContext('2d');let parts=[],fxRun=false;
+function fxSize(){const d=Math.min(window.devicePixelRatio||1,1.5);fx.width=innerWidth*d;fx.height=innerHeight*d;fg.setTransform(d,0,0,d,0,0);}
+fxSize();window.addEventListener('resize',fxSize);
+function burst(x,y){const cols=[C.blue,C.mag,C.amber,C.green,C.cyan,C.violet];
+  for(let i=0;i<28;i++){const a=Math.random()*Math.PI*2,v=140+Math.random()*300;
+    parts.push({x:x,y:y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-160,life:1,sz:3+Math.random()*4,c:cols[i%6],rot:Math.random()*6,vr:(Math.random()-.5)*10,sh:i%3});}
+  if(!fxRun){fxRun=true;let last=performance.now();
+    const loop=now=>{const dt=Math.min(.05,(now-last)/1000);last=now;
+      fg.clearRect(0,0,innerWidth,innerHeight);
+      for(const p of parts){p.life-=dt*1.1;p.vy+=760*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.rot+=p.vr*dt;
+        if(p.life<=0)continue;fg.save();fg.globalAlpha=Math.max(0,p.life);fg.translate(p.x,p.y);fg.rotate(p.rot);fg.fillStyle=p.c;
+        if(p.sh===0)fg.fillRect(-p.sz/2,-p.sz/2,p.sz,p.sz);
+        else if(p.sh===1){fg.beginPath();fg.arc(0,0,p.sz/2,0,7);fg.fill();}
+        else fg.fillRect(-p.sz,-p.sz/4,p.sz*2,p.sz/2);
+        fg.restore();}
+      parts=parts.filter(p=>p.life>0&&p.y<innerHeight+40);
+      if(parts.length)requestAnimationFrame(loop);else{fxRun=false;fg.clearRect(0,0,innerWidth,innerHeight);}};
+    requestAnimationFrame(loop);}}
+let toastT=null;
+function toast(msg){const t=$('#toast');t.textContent=msg;t.classList.add('show');
+  if(toastT)clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),2300);}
+
+/* ============ навигация, скроллспай, фон ============ */
+const nav=$('#nav'),burger=$('#burger');
+burger.addEventListener('click',function(){const open=nav.classList.toggle('open');burger.setAttribute('aria-expanded',String(open));});
+$('#navlinks').addEventListener('click',e=>{if(e.target.closest('a'))nav.classList.remove('open');});
+const secIds=['theory','plane','calc','quad','practice','handout'];
+const spy=new IntersectionObserver(es=>{es.forEach(en=>{if(en.isIntersecting){
+  $$('.nlink').forEach(a=>a.classList.toggle('active',a.getAttribute('href')==='#'+en.target.id));}});},
+  {rootMargin:'-40% 0px -55% 0px'});
+secIds.forEach(id=>spy.observe(document.getElementById(id)));
+const lessonSpy=new IntersectionObserver(es=>{es.forEach(en=>{if(en.isIntersecting){
+  $$('.toclink').forEach(a=>a.classList.toggle('active',a.getAttribute('href')==='#'+en.target.id));}});},
+  {rootMargin:'-30% 0px -60% 0px'});
+['l21','l22','l23','l24','l25'].forEach(id=>lessonSpy.observe(document.getElementById(id)));
+const revIO=new IntersectionObserver(es=>{es.forEach(en=>{if(en.isIntersecting){en.target.classList.add('in');revIO.unobserve(en.target);}});},{threshold:.1});
+$$('.rv').forEach(el=>revIO.observe(el));
+const eqwrap=$('.eqwrap'),heroCanvas=$('#heroCanvas');
+let scrollTick=false;
+function onScroll(){if(scrollTick)return;scrollTick=true;
+  requestAnimationFrame(()=>{scrollTick=false;const sy=scrollY;
+    const dh=document.documentElement.scrollHeight-innerHeight;
+    $('#readbar').style.width=(dh>0?sy/dh*100:0)+'%';
+    nav.classList.toggle('scrolled',sy>10);
+    if(sy<innerHeight){heroCanvas.style.transform='translateY('+sy*.12+'px)';eqwrap.style.transform='translateY('+sy*.06+'px)';}});}
+window.addEventListener('scroll',onScroll,{passive:true});onScroll();
+
+/* герой: дрейфующие точки */
+const hg=heroCanvas.getContext('2d');let hpts=[],heroVis=true;
+function heroSize(){const d=Math.min(window.devicePixelRatio||1,1.5);
+  const W=heroCanvas.clientWidth||innerWidth,H=heroCanvas.clientHeight||600;
+  heroCanvas.width=W*d;heroCanvas.height=H*d;hg.setTransform(d,0,0,d,0,0);
+  const n=Math.min(80,Math.round(W*H/16000));
+  while(hpts.length<n)hpts.push({x:Math.random()*W,y:Math.random()*H,vx:(Math.random()-.5)*14,vy:(Math.random()-.5)*14,
+    r:1+Math.random()*2,c:pick(Math.random,[C.blue,C.mag,C.cyan,C.blue])});
+  hpts.length=n;}
+heroSize();
+if('ResizeObserver' in window)new ResizeObserver(heroSize).observe(heroCanvas);else window.addEventListener('resize',heroSize);
+new IntersectionObserver(es=>{heroVis=es[0].isIntersecting;}).observe(heroCanvas);
+let hlast=performance.now();
+(function heroLoop(now){requestAnimationFrame(heroLoop);
+  const dt=Math.min(.06,(now-hlast)/1000);hlast=now;
+  if(!heroVis||document.hidden)return;
+  const W=heroCanvas.clientWidth,H=heroCanvas.clientHeight;
+  hg.clearRect(0,0,W,H);
+  for(const p of hpts){p.x+=p.vx*dt;p.y+=p.vy*dt;
+    if(p.x<-10)p.x=W+10;if(p.x>W+10)p.x=-10;if(p.y<-10)p.y=H+10;if(p.y>H+10)p.y=-10;}
+  hg.lineWidth=1;
+  for(let i=0;i<hpts.length;i++)for(let j=i+1;j<hpts.length;j++){
+    const a=hpts[i],b=hpts[j],dx=a.x-b.x,dy=a.y-b.y,d2=dx*dx+dy*dy;
+    if(d2<12100){hg.strokeStyle='rgba(91,140,255,'+(.14*(1-Math.sqrt(d2)/110))+')';pline(hg,a.x,a.y,b.x,b.y);}}
+  for(const p of hpts){hg.globalAlpha=.65;hg.fillStyle=p.c;pcirc(hg,p.x,p.y,p.r);hg.globalAlpha=1;}
+})(performance.now());
+
+/* ============ интерактивная плоскость ============ */
+const XP={a:2,b:3,zoom:44,conj:true,opp:false,grid:true,arc:true,trail:true,mode:'vector',exactZ:null,trailPts:[],anim:null,fadeId:null,rot:0};
+const xc=$('#xpCanvas'),xg=xc.getContext('2d');
+function xpBacking(){const W=xc.clientWidth,H=xc.clientHeight;if(!W||!H)return null;
+  const d=Math.min(window.devicePixelRatio||1,2);
+  if(xc.width!==Math.round(W*d)||xc.height!==Math.round(H*d)){xc.width=Math.round(W*d);xc.height=Math.round(H*d);}
+  xg.setTransform(d,0,0,d,0,0);return{W:W,H:H};}
+function coloredCx(a,b){const az=Math.abs(a)<1e-9,bz=Math.abs(b)<1e-9;
+  if(az&&bz)return'<span class="cre">0</span>';
+  const coef=Math.abs(Math.abs(b)-1)<1e-9?'':fmtNum(Math.abs(b));
+  const im='<span class="cim">'+coef+'i</span>';
+  if(az)return(b<0?'−':'')+im;
+  if(bz)return'<span class="cre">'+fmtNum(a)+'</span>';
+  return'<span class="cre">'+fmtNum(a)+'</span>'+(b<0?' − ':' + ')+im;}
+function exactMod(a,b){const S=a*a+b*b;
+  if(Math.abs(S-Math.round(S))<1e-6){const n=Math.round(S);if(n===0)return'0';
+    const sq=simpSqrt(n);return sq.k===1?String(sq.s):radHTML(sq.s,sq.k)+' ≈ '+fmtNum(Math.sqrt(n));}
+  return'≈ '+fmtNum(Math.sqrt(S));}
+function niceRad(th){const k=Math.round(th/(Math.PI/12));
+  if(Math.abs(th-k*Math.PI/12)>1e-6)return null;
+  if(k===0)return'0';const g=gcd(k,12),n=Math.abs(k)/g,d=12/g;
+  return(k<0?'−':'')+(n===1?'':n)+'π'+(d>1?'/'+d:'');}
+function xpReadout(){const a=XP.a,b=XP.b,r=Math.hypot(a,b);
+  $('#xZbig').innerHTML='z = '+(XP.exactZ||coloredCx(a,b));
+  let argTxt='—';
+  if(r>1e-9){const th=Math.atan2(b,a),nr=niceRad(th);
+    argTxt=fmtNum(th*180/Math.PI,1)+'°'+(nr?' · '+nr:' ≈ '+fmtNum(th)+' рад');}
+  $('#xRead').innerHTML=
+    '<div class="rchip"><div class="rl">Re z</div><div class="rvv m cre">'+fmtNum(a)+'</div></div>'+
+    '<div class="rchip"><div class="rl">Im z</div><div class="rvv m cim">'+fmtNum(b)+'</div></div>'+
+    '<div class="rchip"><div class="rl">Модуль |z|</div><div class="rvv m">'+exactMod(a,b)+'</div></div>'+
+    '<div class="rchip"><div class="rl">Аргумент φ</div><div class="rvv m" style="color:var(--amber)">'+argTxt+'</div></div>'+
+    '<div class="rchip"><div class="rl">Сопряжённое z̄</div><div class="rvv m">'+coloredCx(a,-b)+'</div></div>'+
+    '<div class="rchip"><div class="rl">Противоположное −z</div><div class="rvv m">'+coloredCx(-a,-b)+'</div></div>';}
+function xpRender(){const sz=xpBacking();if(!sz)return;
+  const st={scale:XP.zoom,grid:XP.grid,entries:[],trail:XP.trail?XP.trailPts:null};
+  const r=Math.hypot(XP.a,XP.b);
+  if(XP.conj)st.entries.push({re:XP.a,im:-XP.b,color:C.mag,label:'z̄',dash:[6,5],mode:XP.mode,lp:[10,20]});
+  if(XP.opp)st.entries.push({re:-XP.a,im:-XP.b,color:C.violet,label:'−z',dash:[2,5],mode:XP.mode,lp:[10,20]});
+  st.entries.push({re:XP.a,im:XP.b,color:C.blue,label:'z',mode:XP.mode,glow:true,w:2.8});
+  if(r>1e-9)st.guides={re:XP.a,im:XP.b};
+  if(XP.arc&&r>.05)st.arc={to:Math.atan2(XP.b,XP.a),r:Math.min(.9,r*.45),label:'φ '+fmtNum(Math.atan2(XP.b,XP.a)*180/Math.PI,0)+'°'};
+  if(r>.05&&XP.mode==='vector')st.mod={re:XP.a,im:XP.b,text:'|z| ≈ '+fmtNum(r)};
+  paintPlane(xg,sz.W,sz.H,st);xpReadout();}
+function xpSync(){$('#xa').value=Math.round(XP.a*10)/10;$('#xb').value=Math.round(XP.b*10)/10;
+  $('#xaV').textContent=fmtNum(XP.a,1);$('#xbV').textContent=fmtNum(XP.b,1);
+  $('#xz').value=XP.zoom;$('#xzV').textContent=XP.zoom;}
+function cancelXPAnim(){if(XP.anim){cancelAnimationFrame(XP.anim);XP.anim=null;}}
+function cancelFade(){if(XP.fadeId){cancelAnimationFrame(XP.fadeId);XP.fadeId=null;}}
+function fadeTrail(){cancelFade();
+  const step=()=>{let alive=false;
+    for(const p of XP.trailPts){p.al-=.07;if(p.al>0)alive=true;}
+    XP.trailPts=XP.trailPts.filter(p=>p.al>0);xpRender();
+    XP.fadeId=alive?requestAnimationFrame(step):null;};
+  XP.fadeId=requestAnimationFrame(step);}
+function xpRotate(){if(XP.anim)return;
+  const a0=XP.a,b0=XP.b,r=Math.hypot(a0,b0);
+  if(r<.05){toast('z = 0 — поворот не виден, сдвиньте точку');return;}
+  cancelFade();XP.trailPts=[];XP.exactZ=null;SND.play('turn');
+  const th0=Math.atan2(b0,a0),t0=performance.now(),dur=650;
+  const step=now=>{const t=Math.min(1,(now-t0)/dur);
+    const e=t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
+    const th=th0+e*Math.PI/2;
+    XP.a=r*Math.cos(th);XP.b=r*Math.sin(th);
+    if(XP.trail){XP.trailPts.push({re:XP.a,im:XP.b,al:1});if(XP.trailPts.length>70)XP.trailPts.shift();}
+    xpSync();xpRender();
+    if(t<1){XP.anim=requestAnimationFrame(step);}
+    else{XP.anim=null;XP.a=Math.round(-b0*10)/10;XP.b=Math.round(a0*10)/10;XP.rot++;
+      $('#rotBadge').textContent='Умножений на i: '+XP.rot+(XP.rot%4===0?' — полный оборот, i⁴ = 1 ✓':'');
+      const zb=$('#xZbig');zb.classList.remove('flash');void zb.offsetWidth;zb.classList.add('flash');
+      xpSync();xpRender();fadeTrail();}};
+  XP.anim=requestAnimationFrame(step);}
+let xpDrag=false;
+function xpMove(e){const rc=xc.getBoundingClientRect(),W=xc.clientWidth,H=xc.clientHeight;
+  let a=(e.clientX-rc.left-W/2)/XP.zoom,b=(H/2-(e.clientY-rc.top))/XP.zoom;
+  XP.a=Math.round(clamp(a,-5.5,5.5)*10)/10;XP.b=Math.round(clamp(b,-5.5,5.5)*10)/10;XP.exactZ=null;
+  if(XP.trail){XP.trailPts.push({re:XP.a,im:XP.b,al:1});if(XP.trailPts.length>70)XP.trailPts.shift();}
+  xpSync();xpRender();}
+xc.addEventListener('pointerdown',e=>{cancelXPAnim();cancelFade();xpDrag=true;xc.classList.add('grabbing');
+  xc.setPointerCapture(e.pointerId);xpMove(e);SND.play('tick');e.preventDefault();});
+xc.addEventListener('pointermove',e=>{if(xpDrag)xpMove(e);});
+['pointerup','pointercancel'].forEach(t=>xc.addEventListener(t,()=>{if(xpDrag){xpDrag=false;xc.classList.remove('grabbing');fadeTrail();}}));
+xc.addEventListener('wheel',e=>{e.preventDefault();
+  XP.zoom=Math.round(clamp(XP.zoom*(e.deltaY<0?1.09:.92),24,90));xpSync();xpRender();},{passive:false});
+xc.addEventListener('keydown',e=>{const st=e.shiftKey?1:.1;let used=true;
+  if(e.key==='ArrowLeft')XP.a=Math.round(clamp(XP.a-st,-5.5,5.5)*10)/10;
+  else if(e.key==='ArrowRight')XP.a=Math.round(clamp(XP.a+st,-5.5,5.5)*10)/10;
+  else if(e.key==='ArrowUp')XP.b=Math.round(clamp(XP.b+st,-5.5,5.5)*10)/10;
+  else if(e.key==='ArrowDown')XP.b=Math.round(clamp(XP.b-st,-5.5,5.5)*10)/10;
+  else used=false;
+  if(used){e.preventDefault();XP.exactZ=null;cancelXPAnim();xpSync();xpRender();}});
+$('#xa').addEventListener('input',e=>{cancelXPAnim();XP.a=Number(e.target.value);XP.exactZ=null;xpSync();xpRender();});
+$('#xb').addEventListener('input',e=>{cancelXPAnim();XP.b=Number(e.target.value);XP.exactZ=null;xpSync();xpRender();});
+$('#xz').addEventListener('input',e=>{XP.zoom=Number(e.target.value);xpSync();xpRender();});
+[['tConj','conj'],['tOpp','opp'],['tGrid','grid'],['tArc','arc'],['tTrail','trail']].forEach(([id,key])=>{
+  $('#'+id).addEventListener('change',e=>{XP[key]=e.target.checked;if(key==='trail'&&!XP.trail)XP.trailPts=[];SND.play('tick');xpRender();});});
+$('#xMode').addEventListener('change',e=>{XP.mode=e.target.value;SND.play('tick');xpRender();});
+$('#xRot').addEventListener('click',xpRotate);
+$('#xReset').addEventListener('click',()=>{cancelXPAnim();cancelFade();
+  Object.assign(XP,{a:2,b:3,zoom:44,conj:true,opp:false,grid:true,arc:true,trail:true,mode:'vector',exactZ:null,trailPts:[],rot:0});
+  $('#tConj').checked=true;$('#tOpp').checked=false;$('#tGrid').checked=true;$('#tArc').checked=true;$('#tTrail').checked=true;
+  $('#xMode').value='vector';$('#rotBadge').textContent='';xpSync();xpRender();SND.play('pop');});
+$('#xRand').addEventListener('click',()=>{cancelXPAnim();cancelFade();XP.trailPts=[];
+  let a=0,b=0;while(a===0&&b===0){a=Ri(Math.random,-8,8)/2;b=Ri(Math.random,-8,8)/2;}
+  XP.a=a;XP.b=b;XP.exactZ=null;xpSync();xpRender();SND.play('pop');});
+$('#xPng').addEventListener('click',()=>{const sz=xpBacking();if(!sz)return;
+  const tc=document.createElement('canvas');tc.width=sz.W*2;tc.height=sz.H*2;
+  const tg=tc.getContext('2d');tg.setTransform(2,0,0,2,0,0);
+  tg.fillStyle='#0b1230';tg.fillRect(0,0,sz.W,sz.H);
+  const st={scale:XP.zoom,grid:XP.grid,entries:[]};
+  const r=Math.hypot(XP.a,XP.b);
+  if(XP.conj)st.entries.push({re:XP.a,im:-XP.b,color:C.mag,label:'z̄',dash:[6,5],mode:XP.mode,lp:[10,20]});
+  if(XP.opp)st.entries.push({re:-XP.a,im:-XP.b,color:C.violet,label:'−z',dash:[2,5],mode:XP.mode,lp:[10,20]});
+  st.entries.push({re:XP.a,im:XP.b,color:C.blue,label:'z',mode:XP.mode,glow:true,w:2.8});
+  if(r>1e-9){st.guides={re:XP.a,im:XP.b};
+    if(XP.arc)st.arc={to:Math.atan2(XP.b,XP.a),r:Math.min(.9,r*.45),label:'φ '+fmtNum(Math.atan2(XP.b,XP.a)*180/Math.PI,0)+'°'};
+    if(XP.mode==='vector')st.mod={re:XP.a,im:XP.b,text:'|z| ≈ '+fmtNum(r)};}
+  paintPlane(tg,sz.W,sz.H,st);
+  tg.fillStyle='#9fa9d6';tg.font='12px "Segoe UI",sans-serif';
+  tg.fillText('z = '+fmtNum(XP.a)+' + ('+fmtNum(XP.b)+')i · |z| ≈ '+fmtNum(r),12,sz.H-12);
+  const a=document.createElement('a');a.download='complex-plane.png';a.href=tc.toDataURL('image/png');a.click();
+  toast('Картинка плоскости сохранена');SND.play('ok');});
+const XPRESETS=[{a:1,b:0,l:'1'},{a:0,b:-1,l:'−i'},{a:-1,b:1,l:'−1 + i'},{a:2,b:-3,l:'2 − 3i'},{a:3,b:4,l:'3 + 4i'},
+  {a:.5,b:-Math.sqrt(3)/2,l:'½ − (√3/2)i',ex:11}];
+$('#xPresets').innerHTML=XPRESETS.map((p,i)=>'<button class="chipbtn" type="button" data-i="'+i+'">'+p.l+'</button>').join('');
+$('#xPresets').addEventListener('click',e=>{const btn=e.target.closest('button');if(!btn)return;
+  const p=XPRESETS[Number(btn.dataset.i)];cancelXPAnim();cancelFade();XP.trailPts=[];
+  XP.a=p.a;XP.b=p.b;
+  XP.exactZ=p.ex?'<span class="cre">0,5</span> − <span class="cim">'+fracHTML(sqrtHTML(3),'2')+'i</span>':null;
+  xpSync();xpRender();SND.play('tick');});
+$$('.goplane').forEach(btn=>btn.addEventListener('click',()=>{
+  cancelXPAnim();cancelFade();XP.trailPts=[];
+  XP.a=Number(btn.dataset.a);XP.b=Number(btn.dataset.b);
+  XP.exactZ=btn.dataset.ex?'<span class="cre">0,5</span> − <span class="cim">'+fracHTML(sqrtHTML(3),'2')+'i</span>':null;
+  xpSync();xpRender();SND.play('tick');
+  document.getElementById('plane').scrollIntoView({behavior:'smooth'});}));
+if('ResizeObserver' in window)new ResizeObserver(()=>xpRender()).observe(xc);else window.addEventListener('resize',xpRender);
+xpSync();xpRender();
+
+/* ============ калькулятор ============ */
+const CC={op:'mul',method:0,n:3,plane:miniPlane($('#cCanvas'))};
+const cin=[$('#c1a'),$('#c1b'),$('#c2a'),$('#c2b')];
+function calcRun(){
+  const op=CC.op,vals=cin.map(readNum);
+  cin.forEach((el,i)=>el.classList.toggle('bad',isNaN(vals[i])&&(op!=='pow'||i<2)));
+  const need=op==='pow'?2:4;
+  for(let i=0;i<need;i++)if(isNaN(vals[i])){
+    $('#cSteps').innerHTML='<div class="infoline">Введите числа во все поля (десятичная запятая или точка — оба варианта).</div>';
+    $('#cRes').textContent='—';CC.plane.set([],[]);return;}
+  const z1={a:toFr(vals[0]),b:toFr(vals[1])},z2={a:toFr(vals[2]),b:toFr(vals[3])};
+  let steps,res,label,entries=[],links=[];
+  if(op==='add'){steps=addSteps(z1,z2,'+');res=cAdd(z1,z2);label='z₁+z₂';}
+  else if(op==='sub'){steps=addSteps(z1,z2,'−');res=cSub(z1,z2);label='z₁−z₂';}
+  else if(op==='mul'){steps=CC.method===0?mulFoil(z1,z2):mulFormula(z1,z2);res=cMul(z1,z2);label='z₁·z₂';}
+  else if(op==='div'){
+    if(z2.a.isZero()&&z2.b.isZero()){
+      $('#cSteps').innerHTML='<div class="errline">Делить на ноль нельзя: z₂ = 0. Измените z₂ — и решение появится.</div>';
+      $('#cRes').textContent='—';CC.plane.set([],[]);return;}
+    steps=CC.method===0?divConj(z1,z2):divFormula(z1,z2);res=cDiv2(z1,z2);label='z₁/z₂';}
+  else{steps=powSteps(z1,CC.n);res=cPow(z1,CC.n);label='z₁ⁿ';}
+  $('#cSteps').innerHTML=stepsHTML(steps);
+  $('#cRes').innerHTML=cxHTML(res);
+  entries.push({re:z1.a.val(),im:z1.b.val(),color:C.blue,label:'z₁',mode:'vector'});
+  if(op!=='pow')entries.push({re:z2.a.val(),im:z2.b.val(),color:C.mag,label:'z₂',mode:'vector'});
+  entries.push({re:res.a.val(),im:res.b.val(),color:C.green,label:label,mode:'vector',glow:true,w:3});
+  if(op==='add'){links=[{a1:z1.a.val(),b1:z1.b.val(),a2:res.a.val(),b2:res.b.val(),color:'rgba(61,220,132,.55)'},
+    {a1:z2.a.val(),b1:z2.b.val(),a2:res.a.val(),b2:res.b.val(),color:'rgba(61,220,132,.55)'}];}
+  if(op==='sub'){links=[{a1:z2.a.val(),b1:z2.b.val(),a2:z1.a.val(),b2:z1.b.val(),color:'rgba(61,220,132,.55)'}];}
+  CC.plane.set(entries,links);}
+$$('.cop').forEach(btn=>btn.addEventListener('click',()=>{
+  CC.op=btn.dataset.op;CC.method=0;
+  $$('.cop').forEach(b=>b.classList.toggle('active',b===btn));
+  $('#powNwrap').style.display=CC.op==='pow'?'':'none';
+  $('#z2group').classList.toggle('off',CC.op==='pow');
+  const mw=$('#methWrap');
+  if(CC.op==='mul'){mw.style.display='';$('#meth0').textContent='Раскрытие скобок';$('#meth1').textContent='По формуле';}
+  else if(CC.op==='div'){mw.style.display='';$('#meth0').textContent='Через сопряжённое';$('#meth1').textContent='По формуле';}
+  else mw.style.display='none';
+  $$('.cmeth').forEach((b,i)=>b.classList.toggle('active',i===0));
+  SND.play('tick');calcRun();}));
+$$('.cmeth').forEach(btn=>btn.addEventListener('click',()=>{CC.method=Number(btn.dataset.m);
+  $$('.cmeth').forEach(b=>b.classList.toggle('active',b===btn));SND.play('tick');calcRun();}));
+cin.forEach(el=>el.addEventListener('input',calcRun));
+function setPowN(v){CC.n=clamp(Math.round(v)||2,2,6);$('#powN').value=CC.n;calcRun();}
+$('#powMinus').addEventListener('click',()=>{setPowN(CC.n-1);SND.play('tick');});
+$('#powPlus').addEventListener('click',()=>{setPowN(CC.n+1);SND.play('tick');});
+$('#powN').addEventListener('change',()=>setPowN(readNum($('#powN'))));
+calcRun();
+
+/* колесо степеней i */
+function iwRun(){let n=Math.round(readNum($('#iwN')));if(!isFinite(n))n=1;n=clamp(n,1,999);
+  $('#iwN').value=n;const r=n%4;
+  for(let k=0;k<4;k++)$('#wn'+k).classList.toggle('on',k===r);
+  $('#iwSteps').innerHTML=stepsHTML(iPowSteps(n));
+  $('#iwRes').innerHTML='i<sup>'+n+'</sup> = <b>'+IP[r]+'</b>';}
+$('#iwMinus').addEventListener('click',()=>{$('#iwN').value=clamp((Math.round(readNum($('#iwN')))||1)-1,1,999);iwRun();SND.play('tick');});
+$('#iwPlus').addEventListener('click',()=>{$('#iwN').value=clamp((Math.round(readNum($('#iwN')))||1)+1,1,999);iwRun();SND.play('tick');});
+$('#iwN').addEventListener('change',iwRun);
+$('#iwRand').addEventListener('click',()=>{$('#iwN').value=Ri(Math.random,5,120);iwRun();SND.play('pop');});
+iwRun();
+
+/* ============ решатель уравнений ============ */
+const qPlane=miniPlane($('#qCanvas'));
+const QPRE=[[1,-4,5,'x²−4x+5'],[1,-1,10,'x²−x+10'],[1,-4,13,'x²−4x+13'],[1,-2,15,'x²−2x+15'],[1,0,1,'x²+1'],[1,-6,9,'D = 0'],[1,-5,6,'D > 0']];
+$('#qPresets').innerHTML=QPRE.map((p,i)=>'<button class="chipbtn" type="button" data-i="'+i+'">'+p[3]+'</button>').join('');
+$('#qPresets').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  const p=QPRE[Number(b.dataset.i)];$('#qa').value=p[0];$('#qb').value=p[1];$('#qc').value=p[2];quadRun();SND.play('tick');});
+function quadRun(){
+  const a=readNum($('#qa')),b=readNum($('#qb')),c=readNum($('#qc'));
+  const badge=$('#qD');
+  if(isNaN(a)||isNaN(b)||isNaN(c)){badge.className='dbadge na';badge.textContent='Введите коэффициенты';
+    $('#qSteps').innerHTML='<div class="infoline">Все три коэффициента должны быть числами.</div>';$('#qRes').textContent='—';qPlane.set([],[]);return;}
+  if(Math.abs(a)<1e-12){badge.className='dbadge na';badge.textContent='a = 0 — это не квадратное уравнение';
+    let msg;
+    if(Math.abs(b)>1e-12)msg='Уравнение линейное: x = −c/b = '+fmtNum(-c/b);
+    else msg=Math.abs(c)<1e-12?'Получилось 0 = 0 — подходит любое x.':'Получилось неверное равенство — решений нет.';
+    $('#qSteps').innerHTML='<div class="infoline">'+msg+'</div>';$('#qRes').textContent='—';qPlane.set([],[]);return;}
+  const isInt=[a,b,c].every(v=>Math.abs(v-Math.round(v))<1e-9);
+  if(isInt){const R=quadSolve(Math.round(a),Math.round(b),Math.round(c));
+    badge.className='dbadge '+(R.D>0?'pos':R.D===0?'zero':'neg');
+    badge.textContent='D = '+nf(R.D)+(R.D>0?' · два действительных корня':R.D===0?' · один корень':' · два комплексных корня');
+    $('#qSteps').innerHTML=stepsHTML(R.steps);
+    $('#qRes').innerHTML=R.resHTML;
+    const es=R.roots.map((r,i)=>({re:r.re,im:r.im,color:i===0?C.blue:C.mag,label:'x'+(i===0?'₁':'₂'),mode:'point',glow:true,lp:[10,i===0?-10:20]}));
+    const ls=R.D<0?[{a1:R.roots[0].re,b1:R.roots[0].im,a2:R.roots[1].re,b2:R.roots[1].im,color:'rgba(255,79,163,.5)',dash:[4,4]}]:[];
+    qPlane.set(es,ls);
+    $('#qNote').textContent=R.D<0?'Комплексные корни — сопряжённая пара: одинаковая действительная часть, противоположные мнимые. Пунктир показывает зеркальность относительно оси Re.':'Корни действительные — обе точки лежат на оси Re.';
+  }else{const D=b*b-4*a*c;
+    badge.className='dbadge '+(D>0?'pos':D===0?'zero':'neg');
+    badge.textContent='D = '+fmtNum(D);
+    let html,res;
+    if(D>=0){const x1=(-b+Math.sqrt(D))/(2*a),x2=(-b-Math.sqrt(D))/(2*a);
+      html='x₁ = '+fmtNum(x1,3)+', x₂ = '+fmtNum(x2,3);
+      qPlane.set([{re:x1,im:0,color:C.blue,label:'x₁',mode:'point',glow:true},{re:x2,im:0,color:C.mag,label:'x₂',mode:'point',glow:true,lp:[10,20]}],[]);
+    }else{const re=-b/(2*a),im=Math.sqrt(-D)/(2*Math.abs(a));
+      html='x = '+fmtNum(re,3)+' ± '+fmtNum(im,3)+'i';
+      qPlane.set([{re:re,im:im,color:C.blue,label:'x₁',mode:'point',glow:true},{re:re,im:-im,color:C.mag,label:'x₂',mode:'point',glow:true,lp:[10,20]}],
+        [{a1:re,b1:im,a2:re,b2:-im,color:'rgba(255,79,163,.5)',dash:[4,4]}]);}
+    $('#qSteps').innerHTML=stepsHTML([{t:'Дискриминант:',m:'D = '+fmtNum(D,3)},{t:'Корни (десятичное приближение):',m:html}]);
+    $('#qRes').textContent=html;
+    $('#qNote').textContent='Для красивых дробей и корней используйте целые коэффициенты.';}}
+$$('.qstep').forEach(btn=>btn.addEventListener('click',()=>{
+  const inp=$('#'+btn.dataset.for);
+  inp.value=clamp((Math.round(readNum(inp))||0)+Number(btn.dataset.d),-30,30);quadRun();SND.play('tick');}));
+['qa','qb','qc'].forEach(id=>$('#'+id).addEventListener('input',quadRun));
+quadRun();
+
+/* ============ генераторы задач ============ */
+function genRi(rnd,d){const rg=d===0?6:9;
+  let a=Ri(rnd,-rg,rg),b=Ri(rnd,-rg,rg);
+  const form=pick(rnd,['std','std','swap','pure','real']);
+  if(form==='pure'){a=0;if(b===0)b=3;}
+  if(form==='real')b=0;
+  if(form==='swap'&&(a===0||b===0)){a=2;b=3;}
+  if(a===0&&b===0)a=5;
+  const z={a:F(a),b:F(b)};let expr;
+  if(form==='swap'){const bt=(b<0?'−':'')+(Math.abs(b)===1?'':Math.abs(b))+'i';
+    expr=bt+(a<0?' − ':' + ')+Math.abs(a);}
+  else expr=cxHTML(z);
+  return{topic:'ri',instr:'Укажите действительную и мнимую части числа',expr:expr,mode:'pair',
+    labels:['Re z =','Im z ='],ans:{a:a,b:b},answerText:'Re = '+nf(a)+', Im = '+nf(b),
+    hint:'Приведите число к виду <span class="m">a + bi</span>. Мнимая часть — коэффициент <b>без i</b>, со своим знаком. Повторить: <a href="#l21">§2.1</a>.',
+    steps:[{t:'Действительная часть — число без i; мнимая — коэффициент при i (сам i не входит).',
+      m:'z = '+expr+' &nbsp;⇒&nbsp; Re z = '+nf(a)+', &nbsp;Im z = '+nf(b)}],
+    plane:{re:a,im:b}};}
+function genAdd(rnd,d,op){const rg=d===0?6:d===1?9:15;
+  const mk=()=>({a:F(Ri(rnd,d===0?1:-rg,rg)),b:F(Ri(rnd,d===0?1:-rg,rg))});
+  const z1=mk(),z2=mk();op=op||pick(rnd,['+','−']);
+  const res=op==='+'?cAdd(z1,z2):cSub(z1,z2);
+  return{topic:'add',instr:'Вычислите',expr:cxP(z1)+' '+op+' '+cxP(z2),mode:'pair',
+    labels:['Re ответа =','Im ответа ='],ans:{a:res.a.val(),b:res.b.val()},answerText:cxHTML(res),
+    hint:'Действительные части — отдельно, мнимые — отдельно. При вычитании раскройте скобки со знаками. Повторить: <a href="#l22">§2.2</a>.',
+    steps:addSteps(z1,z2,op)};}
+function genMul(rnd,d){const rg=d===0?4:d===1?6:9;
+  const mk=()=>({a:F(Ri(rnd,d===0?1:-rg,rg)),b:F(Ri(rnd,d===0?1:-rg,rg))});
+  const z1=mk(),z2=mk(),res=cMul(z1,z2);
+  return{topic:'mul',instr:'Вычислите произведение',expr:cxP(z1)+cxP(z2),mode:'pair',
+    labels:['Re ответа =','Im ответа ='],ans:{a:res.a.val(),b:res.b.val()},answerText:cxHTML(res),
+    hint:'Раскройте скобки «каждое на каждое», затем замените <span class="m">i²</span> на <b>−1</b>. Повторить: <a href="#l22">§2.2</a>.',
+    steps:mulFoil(z1,z2)};}
+function genDiv(rnd,d){const rg=d===0?4:d===1?5:7;
+  const mk=nz=>{let c=0,dd=0;while(c===0&&dd===0){c=Ri(rnd,nz?1:-rg,rg);dd=Ri(rnd,nz?1:-rg,rg);}return{a:F(c),b:F(dd)};};
+  const w=mk(false),z2=mk(d===0);if(w.a.isZero()&&w.b.isZero())w.a=F(2);
+  const z1=cMul(w,z2);
+  return{topic:'div',instr:'Вычислите частное (ответ — в виде a + bi)',
+    expr:fracHTML(cxHTML(z1),cxHTML(z2)),mode:'pair',
+    labels:['Re ответа =','Im ответа ='],ans:{a:w.a.val(),b:w.b.val()},answerText:cxHTML(w),
+    hint:'Умножьте числитель и знаменатель на число, <b>сопряжённое знаменателю</b>: знаменатель станет действительным. Повторить: <a href="#l22">§2.2</a>.',
+    steps:divConj(z1,z2)};}
+function genIpow(rnd,d){const n=Ri(rnd,2,d===0?12:d===1?40:120);
+  return{topic:'ipow',instr:'Вычислите степень мнимой единицы',expr:'i<sup>'+n+'</sup>',mode:'choice',
+    options:['1','i','−1','−i'],ans:{idx:n%4},answerText:IP[n%4],
+    hint:'Значения повторяются через 4: <span class="m">i, −1, −i, 1</span>. Важен только <b>остаток от деления n на 4</b>. Повторить: <a href="#l22">§2.2</a>.',
+    steps:iPowSteps(n)};}
+const TRIPLES=[[3,4,5],[6,8,10],[5,12,13],[8,15,17],[7,24,25],[9,12,15],[12,16,20],[20,21,29],[9,40,41]];
+function genMod(rnd,d){const pool=d===0?TRIPLES.slice(0,4):d===1?TRIPLES.slice(0,7):TRIPLES;
+  let[a,b,h]=pick(rnd,pool);
+  if(rnd()<.5){const t=a;a=b;b=t;}
+  a*=rnd()<.5?-1:1;b*=rnd()<.5?-1:1;
+  const z={a:F(a),b:F(b)};
+  return{topic:'mod',instr:'Найдите модуль числа',expr:'|z|, &nbsp;z = '+cxHTML(z),mode:'one',
+    labels:['|z| ='],ans:{v:h},answerText:String(h),
+    hint:'<span class="m">|z| = √(a² + b²)</span> — теорема Пифагора. Знаки частей не важны: они возводятся в квадрат. Повторить: <a href="#l24">§2.4</a>.',
+    steps:[{t:'Модуль — длина вектора (гипотенуза с катетами a и b):',
+      m:'|z| = '+sqrtHTML('('+nf(a)+')² + ('+nf(b)+')²')+' = '+sqrtHTML(a*a+b*b)+' = '+h}],
+    plane:{re:a,im:b}};}
+function genArg(rnd,d){
+  const t=Ri(rnd,1,d===2?3:2);
+  const fam=d===0?pick(rnd,['ax','diag']):pick(rnd,['ax','diag','r3','r3']);
+  let re,im,reStr,imMagStr;
+  const sgn=()=>rnd()<.5?-1:1;
+  if(fam==='ax'){if(rnd()<.5){re=t*sgn();im=0;}else{re=0;im=t*sgn();}
+    reStr=String(Math.abs(re));imMagStr=String(Math.abs(im));}
+  else if(fam==='diag'){re=t*sgn();im=t*sgn();reStr=String(t);imMagStr=String(t);}
+  else{const uRad=rnd()<.5;const s1=sgn(),s2=sgn();
+    re=uRad?s1*t*Math.sqrt(3):s1*t;im=uRad?s2*t:s2*t*Math.sqrt(3);
+    reStr=(uRad?(t>1?t:'')+sqrtHTML(3):String(t));
+    imMagStr=(uRad?String(t):(t>1?t:'')+sqrtHTML(3));}
+  const deg=Math.round(Math.atan2(im,re)*180/Math.PI);
+  const imStr=(imMagStr==='1'?'':imMagStr)+'i';
+  const expr=(re<0?'−':'')+reStr+(im<0?' − ':' + ')+imStr;
+  const pool=d===0?[0,90,180,-90,45,135,-135,-45]:[0,90,180,-90,45,135,-135,-45,30,60,120,150,-30,-60,-120,-150];
+  const others=shuffle(rnd,pool.filter(v=>v!==deg)).slice(0,3);
+  const opts=shuffle(rnd,[deg].concat(others));
+  const quad=re>0?(im>=0?'I':'IV'):(im>=0?'II':'III');
+  return{topic:'arg',instr:'Найдите аргумент числа в градусах (−180° < φ ≤ 180°)',expr:'z = '+expr,mode:'choice',
+    options:opts.map(v=>nf(v)+'°'),ans:{idx:opts.indexOf(deg)},answerText:nf(deg)+'°',
+    hint:'Посмотрите, в какой четверти лежит точка, и используйте <span class="m">tg φ = b/a</span>. Против часовой стрелки — плюс, по часовой — минус. Повторить: <a href="#l24">§2.4</a>.',
+    steps:[{t:'Точка ('+fmtNum(re)+'; '+fmtNum(im)+') лежит в '+quad+' четверти (или на оси).',
+      m:'tg φ = b/a &nbsp;⇒&nbsp; φ = '+nf(deg)+'°'},
+      {t:'Проверка по рисунку: угол отсчитывается от положительного направления оси Re.',
+        m:'Arg z = '+nf(deg)+'° + 360°·k'}],
+    plane:{re:re,im:im}};}
+function genQuad(rnd,d){const rg=d===0?3:d===1?5:8;
+  let p=Ri(rnd,-rg,rg),q=Ri(rnd,1,d===0?3:5);
+  const b=-2*p,c=p*p+q*q;
+  let expr='x<sup>2</sup>';
+  if(b!==0)expr+=(b>0?' + ':' − ')+(Math.abs(b)===1?'':Math.abs(b))+'x';
+  expr+=' + '+c+' = 0';
+  const R=quadSolve(1,b,c);
+  return{topic:'quad',instr:'Решите уравнение: корни имеют вид a ± bi — укажите a и b (b > 0)',expr:expr,mode:'pair',
+    labels:['a =','b ='],ans:{a:p,b:q},answerText:(p===0?'±':nf(p)+' ±')+' '+(q===1?'':q)+'i',
+    hint:'Здесь D < 0: <span class="m">√D = i√|D|</span>. Корни — сопряжённая пара. Действительная часть = −b/2a. Повторить: <a href="#l25">§2.5</a>.',
+    steps:R.steps};}
+const GEN={ri:genRi,add:genAdd,mul:genMul,div:genDiv,ipow:genIpow,mod:genMod,arg:genArg,quad:genQuad};
+const TOPICS=[
+  {id:'ri',name:'Re и Im',icon:'a+bi',acc:C.blue},
+  {id:'add',name:'Сложение / вычитание',icon:'±',acc:C.cyan},
+  {id:'mul',name:'Умножение',icon:'×',acc:C.mag},
+  {id:'div',name:'Деление',icon:'÷',acc:C.violet},
+  {id:'ipow',name:'Степени i',icon:'iⁿ',acc:C.amber},
+  {id:'mod',name:'Модуль',icon:'|z|',acc:C.green},
+  {id:'arg',name:'Аргумент',icon:'∠φ',acc:C.cyan},
+  {id:'quad',name:'Уравнения',icon:'x²',acc:C.mag}];
+
+/* ============ тренажёр ============ */
+const PT={topic:'ri',diff:1,task:null,choice:-1,timer:null,plane:miniPlane($('#tCanvas')),
+  stats:loadLS('cx_progress_v1',{solved:0,checks:0,hits:0,firstTry:0,streak:0,best:0,topics:{}})};
+function persist(){saveLS('cx_progress_v1',PT.stats);}
+function renderStats(){const s=PT.stats;
+  $('#stSolved').textContent=s.solved;$('#stFirst').textContent=s.firstTry;
+  const st=$('#stStreak');st.textContent=s.streak;st.classList.toggle('hot',s.streak>=3);
+  $('#stAcc').textContent=s.checks?Math.round(s.hits/s.checks*100)+'%':'—';
+  let mastered=0;TOPICS.forEach(t=>{if((s.topics[t.id]||0)>=5)mastered++;});
+  $('#ovTxt').textContent=mastered+' / 8';$('#ovBar').style.width=(mastered/8*100)+'%';}
+function renderTopics(){$('#topics').innerHTML=TOPICS.map(t=>{
+  const n=PT.stats.topics[t.id]||0,m=n>=5;
+  return'<button class="tchip'+(t.id===PT.topic?' active':'')+(m?' mastered':'')+'" type="button" data-id="'+t.id+'" style="--ta:'+t.acc+'">'+
+    '<span class="ticon">'+t.icon+'</span><span><span class="tname">'+t.name+'</span><br>'+
+    '<span class="tcount">'+(m?'✓ освоено · '+n:Math.min(n,5)+' / 5')+'</span></span></button>';}).join('');}
+$('#topics').addEventListener('click',e=>{const b=e.target.closest('.tchip');if(!b)return;
+  PT.topic=b.dataset.id;SND.play('tick');newTask();});
+function feedback(kind,html){const f=$('#feedback');f.className='feedback show '+kind;f.innerHTML=html;}
+function newTask(){if(PT.timer){clearTimeout(PT.timer);PT.timer=null;}
+  PT.task=GEN[PT.topic](Math.random,PT.diff);PT.task.tries=0;PT.task.done=false;PT.task.revealed=false;PT.choice=-1;
+  const t=PT.task,meta=TOPICS.find(x=>x.id===PT.topic);
+  $('#tTitle').textContent=meta.name;$('#tTitle').style.color=meta.acc;
+  $('#tPrompt').textContent=t.instr+':';$('#tExpr').innerHTML=t.expr;
+  if(t.plane){$('#tPlaneWrap').style.display='';PT.plane.set([{re:t.plane.re,im:t.plane.im,color:C.blue,label:'z',mode:'point',glow:true}],[]);}
+  else $('#tPlaneWrap').style.display='none';
+  const area=$('#ansArea');
+  if(t.mode==='pair'){area.innerHTML='<div class="ansrow">'+t.labels.map((l,i)=>
+    '<div class="ansfield"><span class="alab">'+l+'</span><input inputmode="decimal" data-i="'+i+'" aria-label="'+l+'"></div>').join('')+'</div>';}
+  else if(t.mode==='one'){area.innerHTML='<div class="ansrow"><div class="ansfield"><span class="alab">'+t.labels[0]+
+    '</span><input inputmode="decimal" data-i="0" aria-label="Ответ"></div></div>';}
+  else{area.innerHTML='<div class="choicegrid">'+t.options.map((o,i)=>
+    '<button class="chbtn" type="button" data-i="'+i+'">'+o+'</button>').join('')+'</div>';}
+  $('#feedback').className='feedback';$('#hintBox').className='hintbox';$('#solBox').className='solbox';
+  $('#btnCheck').disabled=false;$('#btnCheck').classList.remove('pulse');
+  $('#btnNext').style.display='none';$('#btnNext').classList.remove('pulse');
+  $('#btnSol').textContent='Решение';
+  renderTopics();renderStats();}
+$('#ansArea').addEventListener('click',e=>{const b=e.target.closest('.chbtn');if(!b||b.disabled)return;
+  PT.choice=Number(b.dataset.i);SND.play('tick');
+  $$('#ansArea .chbtn').forEach(x=>x.classList.toggle('selected',x===b));});
+$('#ansArea').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();checkTask();}});
+const OK_MSG=['Верно! Отличная работа.','Точно в цель!','Правильно — так держать.','Безупречно. Дальше!'];
+function checkTask(){const t=PT.task;if(!t||t.done)return;
+  let correct=false;
+  if(t.mode==='choice'){if(PT.choice<0){feedback('info','Сначала выберите один из вариантов.');return;}
+    correct=PT.choice===t.ans.idx;}
+  else{const inputs=$$('#ansArea input');const vals=inputs.map(readNum);
+    if(vals.some(isNaN)){feedback('info','Заполните все поля ответа числами (можно с запятой).');return;}
+    if(t.mode==='one')correct=Math.abs(vals[0]-t.ans.v)<1e-6;
+    else if(t.topic==='quad')correct=Math.abs(vals[0]-t.ans.a)<1e-6&&Math.abs(Math.abs(vals[1])-t.ans.b)<1e-6;
+    else correct=Math.abs(vals[0]-t.ans.a)<1e-6&&Math.abs(vals[1]-t.ans.b)<1e-6;}
+  PT.stats.checks++;
+  if(correct){PT.stats.hits++;t.done=true;PT.stats.solved++;
+    PT.stats.topics[t.topic]=(PT.stats.topics[t.topic]||0)+1;
+    if(!t.revealed){PT.stats.streak++;PT.stats.best=Math.max(PT.stats.best,PT.stats.streak);
+      if(t.tries===0)PT.stats.firstTry++;}
+    feedback('ok','<b>'+pick(Math.random,OK_MSG)+'</b> Ответ: <span class="m">'+t.answerText+'</span>'+
+      ((PT.stats.topics[t.topic]===5)?' &nbsp;🎉 Тема освоена!':''));
+    $$('#ansArea input').forEach(i=>i.disabled=true);$$('#ansArea .chbtn').forEach(b=>b.disabled=true);
+    $('#btnCheck').disabled=true;
+    $('#btnNext').style.display='';$('#btnNext').classList.add('pulse');
+    const r=$('#btnCheck').getBoundingClientRect();burst(r.left+r.width/2,r.top+r.height/2);SND.play('ok');
+    const st=$('#stStreak');st.classList.remove('hot');void st.offsetWidth;
+    if($('#autoChk').checked)PT.timer=setTimeout(()=>{SND.play('tick');newTask();},1400);
+  }else{t.tries++;PT.stats.streak=0;
+    feedback('err','Пока не сходится. Проверьте знаки и помните: <span class="m">i² = −1</span>. Попробуйте ещё раз или откройте подсказку.');
+    const card=$('#taskCard');card.classList.remove('shake');void card.offsetWidth;card.classList.add('shake');
+    SND.play('bad');}
+  persist();renderStats();renderTopics();}
+$('#btnCheck').addEventListener('click',checkTask);
+$('#btnNext').addEventListener('click',()=>{SND.play('tick');newTask();});
+$('#newTask').addEventListener('click',()=>{SND.play('tick');newTask();});
+$('#btnHint').addEventListener('click',()=>{const h=$('#hintBox');
+  if(h.classList.contains('show')){h.className='hintbox';return;}
+  h.innerHTML='💡 '+PT.task.hint;h.className='hintbox show';SND.play('tick');});
+$('#btnSol').addEventListener('click',()=>{const s=$('#solBox');
+  if(s.classList.contains('show')){s.className='solbox';$('#btnSol').textContent='Решение';return;}
+  PT.task.revealed=true;
+  s.innerHTML='<div class="solh">Разбор по шагам</div>'+stepsHTML(PT.task.steps)+
+    '<div style="margin-top:10px;font-size:15px">Ответ: <span class="m" style="color:var(--green)">'+PT.task.answerText+'</span></div>';
+  s.className='solbox show';$('#btnSol').textContent='Скрыть решение';SND.play('tick');});
+$('#diffSel').addEventListener('change',e=>{PT.diff=Number(e.target.value);SND.play('tick');newTask();});
+$('#resetProg').addEventListener('click',()=>{
+  if(!confirm('Сбросить весь прогресс тренажёра?'))return;
+  PT.stats={solved:0,checks:0,hits:0,firstTry:0,streak:0,best:0,topics:{}};
+  persist();renderStats();renderTopics();toast('Прогресс сброшен');SND.play('pop');});
+newTask();
+
+/* ============ раздатка ============ */
+const WS={variant:1};
+function buildWork(){const rnd=mulberry32(WS.variant*7919+13);
+  const specs=[['ri',0],['add',1,'+'],['add',1,'−'],['mul',1],['div',1],['ipow',1],['ipow',2],['mod',1],['arg',1],['quad',1],['quad',0],['mul',0]];
+  const tasks=specs.map(sp=>GEN[sp[0]](rnd,sp[1],sp[2]));
+  $('#workTasks').innerHTML=tasks.map(t=>{
+    let instr=t.instr;
+    if(t.topic==='ri')instr='Укажите Re и Im числа';
+    if(t.topic==='quad')instr='Решите уравнение (корни вида a ± bi, укажите a и b > 0)';
+    return'<li><span class="wt">'+instr+':</span><div class="wm m">'+t.expr+'</div>'+
+      '<div class="wa">Ответ: <span class="blank"></span></div></li>';}).join('');
+  $('#workAnsList').innerHTML=tasks.map(t=>'<li><span class="m">'+t.answerText+'</span></li>').join('');
+  $('#varLabel').textContent='Вариант № '+WS.variant;
+  $('#varLabel2').textContent='вариант '+WS.variant;}
+function setVar(v){WS.variant=clamp(Math.round(v)||1,1,999);$('#varN').value=WS.variant;buildWork();}
+$('#varMinus').addEventListener('click',()=>{setVar(WS.variant-1);SND.play('tick');});
+$('#varPlus').addEventListener('click',()=>{setVar(WS.variant+1);SND.play('tick');});
+$('#varN').addEventListener('change',()=>setVar(readNum($('#varN'))));
+$('#varDice').addEventListener('click',()=>{setVar(Ri(Math.random,1,999));SND.play('pop');toast('Сгенерирован вариант № '+WS.variant);});
+$('#ansToggle').addEventListener('change',e=>{$('#workDoc').classList.toggle('no-ans',!e.target.checked);SND.play('tick');});
+function doPrint(mode){document.body.classList.remove('print-sheet','print-worksheet');
+  document.body.classList.add(mode);
+  setTimeout(()=>window.print(),60);}
+$('#printSheet').addEventListener('click',()=>{SND.play('tick');doPrint('print-sheet');});
+$('#printWork').addEventListener('click',()=>{SND.play('tick');doPrint('print-worksheet');});
+window.addEventListener('afterprint',()=>document.body.classList.remove('print-sheet','print-worksheet'));
+buildWork();
+})();
+</script>
+</body>
+</html>
